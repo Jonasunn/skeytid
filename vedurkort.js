@@ -26,7 +26,7 @@
     // miðja hnappsins á stikunni í þrepi i (hnappurinn er 16 px breiður)
     const hlutf = i => i / (skref.length - 1), stadsetning = i => `calc(8px + (100% - 16px) * ${hlutf(i).toFixed(4)})`;
     const sott = new Date(g.sott);
-    H.innerHTML = `<h2>Veðrið á landinu</h2><div class="vk-rammi"><p class="vk-timi" id="vk-timi"></p>
+    H.innerHTML = `<div class="vk-rammi"><p class="vk-timi" id="vk-timi"></p>
       <div class="vk-kort"><img class="vk-land" src="vedur/island.svg?6" alt="">${stadir.map(s => `<span class="vk-stadur${FALDIR.includes(s.id) ? " vk-stor" : ""}" style="left:${(((s.l + 24.8) * 50 + 15) / 6.1).toFixed(2)}%;top:${(((66.75 - s.b) * 118 + 20) / 4.8).toFixed(2)}%;margin-left:${HNIKA[s.id] || 0}px"><img alt=""><span class="vk-midi"><b></b> <small>${e(s.nafn)}</small></span></span>`).join("")}</div>
       <div class="vk-lina"><input type="range" min="0" max="${skref.length - 1}" value="0" step="1" aria-label="Tími spár"><div class="vk-klst" aria-hidden="true">${skref.map(([t], i) => { const k = new Date(t).getUTCHours(); return `<span data-i="${i}"${i && k % 12 === 0 ? "" : ' class="vk-auka"'} style="left:${stadsetning(i)}">${tvo(k)}</span>`; }).join("")}</div><div class="vk-dagar" aria-hidden="true">${dagar.map((d, n) => `<span style="left:${stadsetning(d.i)};width:calc((100% - 16px) * ${(hlutf(dagar[n + 1]?.i ?? skref.length - 1) - hlutf(d.i)).toFixed(4)})">${d.n > 2 ? dagheiti(d.t) : ""}</span>`).join("")}</div></div>
       </div><p class="v-heimild">Spá sótt kl. ${tvo(sott.getUTCHours())}:${tvo(sott.getUTCMinutes())}. Byggt á gögnum frá <a href="https://www.met.no/en">norsku veðurstofunni (MET Norway)</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>.</p>`;
@@ -60,5 +60,5 @@
     for (const k of new Set(stadir.flatMap(s => skref.map(([t]) => s.vid.get(t)?.[3])).filter(Boolean))) new Image().src = `vedur/kort/${k}.svg`;
   }
   fetch(`${window.VEDURGOGN}kort.json`, { signal: AbortSignal.timeout(15000) }).then(s => { if (!s.ok) throw new Error(s.status); return s.json(); }).then(teikna)
-    .catch(() => { H.innerHTML = `<h2>Veðrið á landinu</h2><p class="vv-engin">Ekki náðist í kortið. Spá fyrir einstaka staði er hér fyrir neðan.</p>`; });
+    .catch(() => { H.innerHTML = `<p class="vv-engin">Ekki náðist í kortið. Spá fyrir einstaka staði er hér fyrir neðan.</p>`; });
 })();

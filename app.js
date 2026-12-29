@@ -72,9 +72,11 @@
       `<div class="thrjar">${naestu.map(f => spjald(f)).join("")}</div>` + deildir.join("");
   }
 
+  // fyrirsögn undirsíðu er ofan við báða dálka svo Nýjast byrji í sömu línu og efsta fréttin
+  const titillSidu = (titill, litur, undir = "") => `<header class="titill-sidu" style="--litur:${e(litur)}"><h1>${e(titill)}</h1>${undir && `<h2>${undir}</h2>`}</header>`;
   function listi(titill, v, litur) {
-    return `<header class="titill-sidu" style="--litur:${e(litur)}"><h1>${e(titill)}</h1></header>` +
-      (v.length ? spjald(v[0], { k: "opna", h: "h2", p: 1 }) + augl("bordi") + `<div class="thrjar">${v.slice(1).map(f => spjald(f, { p: 1 })).join("")}</div>` : `<p class="tomt">Ekkert fannst hér. Prófaðu annað leitarorð eða annan flokk.</p>`);
+    efst = titillSidu(titill, litur);
+    return (v.length ? spjald(v[0], { k: "opna", h: "h2", p: 1 }) + augl("bordi") + `<div class="thrjar">${v.slice(1).map(f => spjald(f, { p: 1 })).join("")}</div>` : `<p class="tomt">Ekkert fannst hér. Prófaðu annað leitarorð eða annan flokk.</p>`);
   }
 
   // Létt snið í meginmáli: ## millifyrirsögn, > tilvitnun, **feitletrað**, [texti](slóð), ![texti](mynd)
@@ -112,7 +114,8 @@
     const fl = flokkur(valinn); titill = `${fl.nafn} – ${titill}`;
     const v = frettir.filter(f => f.flokkur === valinn);
     // flokkurinn Veður sýnir veðurspá efst; vedur.js fyllir hana út
-    efni = valinn !== "vedur" ? listi(fl.nafn, v, fl.litur) : `<section id="vedur" style="--litur:${e(fl.litur)}"><header class="titill-sidu"><h1>${e(fl.nafn)}</h1></header><div id="vedurkort"></div><div id="vidvaranir"></div></section>${augl("bordi")}` +
+    if (valinn === "vedur") efst = titillSidu(fl.nafn, fl.litur, "Veðrið á landinu");
+    efni = valinn !== "vedur" ? listi(fl.nafn, v, fl.litur) : `<section id="vedur" style="--litur:${e(fl.litur)}"><div id="vedurkort"></div><div id="vidvaranir"></div></section>${augl("bordi")}` +
       (v.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>Veðurfréttir</h2></header><div class="thrjar">${v.map(f => spjald(f, { p: 1 })).join("")}</div></section>` : "");
   } else efni = forsida();
   document.title = titill;
