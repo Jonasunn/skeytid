@@ -50,9 +50,9 @@
   }
 
   const nyjast = () => `<section class="nyjast"><h2>Nýjast</h2><ol>${frettir.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
-  // forsíðan er með tvær auglýsingar af hvorri stærð í hliðardálki, undirsíður eina af hvorri
+  // forsíðan er með tvær auglýsingar af hvorri stærð í hliðardálki, undirsíður eina af hvorri og Nýjast efst
   const undirsida = () => id || drog || leit || valinn;
-  const hlid = () => `<div class="hlid">${augl("turn")}${nyjast()}${undirsida() ? "" : augl("kassi") + augl("turn")}<div class="fylgir${undirsida() ? " fylgir-ein" : ""}">${augl("kassi")}</div></div>`;
+  const hlid = () => `<div class="hlid">${undirsida() ? nyjast() + augl("turn") : augl("turn") + nyjast() + augl("kassi") + augl("turn")}<div class="fylgir${undirsida() ? " fylgir-ein" : ""}">${augl("kassi")}</div></div>`;
 
   function forsida() {
     const adal = frettir.find(f => f.forsida === "adal") || frettir[0];
