@@ -47,7 +47,7 @@
     // HTML-auglýsing keyrir í lokuðum ramma og nær hvorki í síðuna né gögn lesandans. Með skráðri slóð er öll auglýsingin smellanleg, annars sér hún um smelli sjálf.
     const inn = a && /\.html?$/i.test(a.mynd) ? `<iframe src="${e(slod(a.mynd))}" width="${b}" height="${h}" title="${e(a.nafn || "Auglýsing")}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" loading="lazy"${a.slod ? ' tabindex="-1"' : ""}></iframe>` : a && /\.mp4$/i.test(a.mynd) ? `<video src="${e(slod(a.mynd))}" poster="${e(slod(a.mynd.replace(/mp4$/i, "jpg")))}" muted loop playsinline ${kyrrt ? "controls preload=\"none\"" : "autoplay"} aria-label="${e(a.nafn || "Auglýsing")}"></video>` : a && a.mynd ? `<img src="${e(slod(a.mynd))}" alt="${e(a.nafn || "Auglýsing")}">` : `<span class="autt"><b>${b} × ${h}</b>Laust auglýsingapláss</span>`;
     const st = `class="plass" style="--b:${b}px;--b-n:${b};--h-n:${h}"`;
-    return `<aside class="augl" aria-label="Auglýsing"><small>Auglýsing</small>${a && a.slod ? `<a ${st} href="${e(slod(a.slod))}" target="_blank" rel="sponsored noopener">${inn}</a>` : `<span ${st}>${inn}</span>`}</aside>`;
+    return `<aside class="augl" aria-label="Auglýsing"><small>Auglýsing</small>${a && a.slod ? `<a ${st} href="${e(slod(a.slod))}"${/^mailto:/i.test(a.slod) ? "" : ' target="_blank"'} rel="sponsored noopener">${inn}</a>` : `<span ${st}>${inn}</span>`}</aside>`;
   }
 
   const nyjast = () => `<section class="nyjast"><h2>Nýjast</h2><ol>${frettir.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
