@@ -106,7 +106,11 @@
     const o = leit.toLocaleLowerCase("is").split(/\s+/);
     efni = listi(`Leit: ${leit}`, frettir.filter(f => { const t = `${f.titill} ${f.inngangur} ${f.meginmal} ${f.hofundur}`.toLocaleLowerCase("is"); return o.every(w => t.includes(w)); }), "#12463f");
   } else if (valinn) {
-    const fl = flokkur(valinn); titill = `${fl.nafn} – ${titill}`; efni = listi(fl.nafn, frettir.filter(f => f.flokkur === valinn), fl.litur);
+    const fl = flokkur(valinn); titill = `${fl.nafn} – ${titill}`;
+    const v = frettir.filter(f => f.flokkur === valinn);
+    // flokkurinn Veður sýnir veðurspá efst; vedur.js fyllir hana út
+    efni = valinn !== "vedur" ? listi(fl.nafn, v, fl.litur) : `<section id="vedur" style="--litur:${e(fl.litur)}"><header class="titill-sidu"><h1>${e(fl.nafn)}</h1></header></section>${augl("bordi")}` +
+      (v.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>Veðurfréttir</h2></header><div class="thrjar">${v.map(f => spjald(f, { p: 1 })).join("")}</div></section>` : "");
   } else efni = forsida();
   document.title = titill;
 
@@ -117,6 +121,12 @@
   <div class="val"><div class="rammi"><nav aria-label="Flokkar">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="Leita í fréttum" aria-label="Leita í fréttum"></form></div></div>
   <div class="rammi grind"><main class="adal" id="efni">${efni}</main>${hlid()}</div>
   <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="Flokkar í síðufæti">${tenglar}</nav></div></footer>`;
+
+  if (document.getElementById("vedur")) {
+    const s = document.createElement("script");
+    s.src = `${ROT}vedur.js?v=${G.utgafa || ""}`;
+    document.body.append(s);
+  }
 
   // Vafrar geyma síður í nokkrar mínútur. Ef nýrri útgáfa er komin er hún sótt og síðan endurhlaðin, einu sinni.
   if (G.utgafa && !drog && location.protocol.startsWith("http")) fetch(ROT + "utgafa.txt", { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(async ny => {
