@@ -203,7 +203,7 @@ footer nav a:hover{color:#fff;text-decoration:underline}
 @media(max-width:1180px){
   .grind{grid-template-columns:minmax(0,1fr)}
   .hlid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));justify-items:center;align-items:start}
-  .fylgir{position:static}.fylgir:not(.fylgir-ein){display:none}
+  .fylgir{position:static}
   .nyjast{width:100%}
 }
 @media(max-width:760px){

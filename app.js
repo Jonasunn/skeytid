@@ -51,9 +51,8 @@
   }
 
   const nyjast = () => `<section class="nyjast"><h2>Nýjast</h2><ol>${frettir.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
-  // Nýjast er alltaf efst í hliðardálki. Á forsíðu eru þar ein 310x400 og tvær 300x250, á undirsíðum ein af hvorri
-  const undirsida = () => id || drog || leit || valinn;
-  const hlid = () => `<div class="hlid">${nyjast()}${undirsida() ? "" : augl("kassi")}${augl("turn")}<div class="fylgir${undirsida() ? " fylgir-ein" : ""}">${augl("kassi")}</div></div>`;
+  // ein 310x400 og ein 300x250 á hverri síðu, undir Nýjast. 1018x360 er tvisvar á forsíðu en einu sinni á undirsíðum
+  const hlid = () => `<div class="hlid">${nyjast()}${augl("turn")}<div class="fylgir">${augl("kassi")}</div></div>`;
 
   function forsida() {
     const adal = frettir.find(f => f.forsida === "adal") || frettir[0];
