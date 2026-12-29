@@ -174,14 +174,15 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 #vedurkort h2{font-size:27px;margin-bottom:12px;color:var(--litur)}
 .vk-rammi{background:var(--flotur);padding:18px 24px 20px}
 .vk-timi{font:700 24px var(--serif)}.vk-timi::first-letter{text-transform:uppercase}
-.vk-kort{position:relative;aspect-ratio:580/420;max-width:860px;margin:auto}
+.vk-kort{position:relative;aspect-ratio:610/480;margin:12px 0 0;background:#6d9db5;overflow:hidden}
 .vk-land{width:100%;height:100%}
-.vk-stadur{position:absolute;transform:translate(-50%,-50%);display:grid;grid-template-columns:auto auto;align-items:center;line-height:1.1}
+.vk-stadur{position:absolute;transform:translate(-50%,-56%);display:grid;justify-items:center;line-height:1.2}
 .vk-stadur[hidden]{display:none}
-.vk-stadur img{width:50px;height:50px;max-width:none}
-.vk-stadur b{font-size:18px;font-variant-numeric:tabular-nums;min-width:2.1em}
-.vk-stadur small{grid-column:1/-1;font-size:12px;color:#3c4945;white-space:nowrap}
-.vk-lina{max-width:860px;margin:10px auto 0}
+.vk-stadur img{width:74px;height:74px;max-width:none;margin-bottom:-1px;filter:drop-shadow(0 0 1.5px rgb(255 255 255/.95))}
+.vk-midi{background:#fff;border-radius:4px;padding:1px 7px 2px;white-space:nowrap}
+.vk-midi b{font-size:16px;font-variant-numeric:tabular-nums}
+.vk-midi small{font-size:12px;color:#3c4945}
+.vk-lina{margin-top:10px}
 .vk-lina input{display:block;width:100%;height:32px;margin:0;accent-color:var(--litur);cursor:pointer}
 .vk-dagar{display:grid;font-size:14px;color:var(--dauft)}
 .vk-dagar span{border-left:1px solid #9fb0a9;padding-left:6px;min-height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -217,7 +218,7 @@ footer nav a:hover{color:#fff;text-decoration:underline}
   .v-val{justify-self:stretch}.v-val select{width:100%}
   .vk-rammi{padding:14px 10px}.vk-timi{font-size:19px;padding-inline:4px}
   .vk-stor,.vk-stadur small{display:none}
-  .vk-stadur img{width:32px;height:32px}.vk-stadur b{font-size:14px}
+  .vk-stadur img{width:46px;height:46px;margin-bottom:-1px}.vk-midi{padding:0 4px}.vk-midi b{font-size:13px}
   .vk-dagar{font-size:12px}.vk-dagar span{padding-left:3px}
   .v-nuna{padding:18px}.v-adal b{font-size:56px}
   .v-haus{display:none}

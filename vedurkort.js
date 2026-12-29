@@ -4,6 +4,7 @@
   const H = document.getElementById("vedurkort");
   if (!H) return;
   const KLST = 36e5, FALDIR = ["selfoss", "myvatn", "holmavik", "nyidalur"]; // komast ekki fyrir í síma
+  const HNIKA = { reykjavik: -16, selfoss: 16, isafjordur: 8 }; // of nálægt hvort öðru
   const DAG = "sunnudagur mánudagur þriðjudagur miðvikudagur fimmtudagur föstudagur laugardagur".split(" ");
   const MAN = "janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember".split(" ");
   const tvo = n => String(n).padStart(2, "0");
@@ -23,7 +24,7 @@
     for (const [t] of skref) dagar.at(-1)?.d === dagur(t) ? dagar.at(-1).n++ : dagar.push({ d: dagur(t), t, n: 1 });
     const sott = new Date(g.sott);
     H.innerHTML = `<h2>Veðrið á landinu</h2><div class="vk-rammi"><p class="vk-timi" id="vk-timi"></p>
-      <div class="vk-kort"><img class="vk-land" src="vedur/island.svg" alt="">${stadir.map(s => `<span class="vk-stadur${FALDIR.includes(s.id) ? " vk-stor" : ""}" style="left:${((s.l + 24.8) * 50 / 5.8).toFixed(2)}%;top:${((66.75 - s.b) * 118 / 4.2).toFixed(2)}%"><img alt=""><b></b><small>${e(s.nafn)}</small></span>`).join("")}</div>
+      <div class="vk-kort"><img class="vk-land" src="vedur/island.svg?2" alt="">${stadir.map(s => `<span class="vk-stadur${FALDIR.includes(s.id) ? " vk-stor" : ""}" style="left:${(((s.l + 24.8) * 50 + 15) / 6.1).toFixed(2)}%;top:${(((66.75 - s.b) * 118 + 20) / 4.8).toFixed(2)}%;margin-left:${HNIKA[s.id] || 0}px"><img alt=""><span class="vk-midi"><b></b> <small>${e(s.nafn)}</small></span></span>`).join("")}</div>
       <div class="vk-lina"><input type="range" min="0" max="${skref.length - 1}" value="0" step="1" aria-label="Tími spár"><div class="vk-dagar" aria-hidden="true" style="grid-template-columns:${dagar.map(d => `minmax(0,${d.n}fr)`).join(" ")}">${dagar.map(d => `<span>${d.n > 1 ? dagheiti(d.t) : ""}</span>`).join("")}</div></div>
       </div><p class="v-heimild">Spá sótt kl. ${tvo(sott.getUTCHours())}:${tvo(sott.getUTCMinutes())}. Byggt á gögnum frá <a href="https://www.met.no/en">norsku veðurstofunni (MET Norway)</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>.</p>`;
     const stika = H.querySelector("input"), reitir = [...H.querySelectorAll(".vk-stadur")];
