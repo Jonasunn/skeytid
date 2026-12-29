@@ -174,7 +174,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 #vedurkort h2{font-size:27px;margin-bottom:12px;color:var(--litur)}
 .vk-rammi{background:var(--flotur);padding:18px 24px 20px}
 .vk-timi{font:700 24px var(--serif)}.vk-timi::first-letter{text-transform:uppercase}
-.vk-kort{position:relative;aspect-ratio:610/480;margin:12px 0 0;background:#fff;overflow:hidden}
+.vk-kort{position:relative;aspect-ratio:610/480;margin:12px 0 0;background:#6d9db5;overflow:hidden}
 .vk-land{width:100%;height:100%}
 .vk-stadur{position:absolute;transform:translate(-50%,-56%);display:grid;justify-items:center;line-height:1.2}
 .vk-stadur[hidden]{display:none}
