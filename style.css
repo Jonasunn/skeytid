@@ -34,6 +34,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 
 /* grind: adaldalkur 1018, hlidardalkur 310 */
 .grind{display:grid;grid-template-columns:minmax(0,1018px) 310px;gap:32px;padding:28px 0 56px}
+.grind>.augl{grid-column:1/-1}
 .adal{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-content:start;min-width:0}
 .hlid{display:flex;flex-direction:column;gap:28px}
 .hlid .augl{align-self:center}

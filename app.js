@@ -51,9 +51,9 @@
   }
 
   const nyjast = () => `<section class="nyjast"><h2>Nýjast</h2><ol>${frettir.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
-  // forsíðan er með tvær auglýsingar af hvorri stærð í hliðardálki, undirsíður eina af hvorri og Nýjast efst
+  // Nýjast er alltaf efst í hliðardálki. Á forsíðu eru þar ein 310x400 og tvær 300x250, á undirsíðum ein af hvorri
   const undirsida = () => id || drog || leit || valinn;
-  const hlid = () => `<div class="hlid">${undirsida() ? nyjast() + augl("turn") : augl("turn") + nyjast() + augl("kassi") + augl("turn")}<div class="fylgir${undirsida() ? " fylgir-ein" : ""}">${augl("kassi")}</div></div>`;
+  const hlid = () => `<div class="hlid">${nyjast()}${undirsida() ? "" : augl("kassi")}${augl("turn")}<div class="fylgir${undirsida() ? " fylgir-ein" : ""}">${augl("kassi")}</div></div>`;
 
   function forsida() {
     const adal = frettir.find(f => f.forsida === "adal") || frettir[0];
@@ -68,7 +68,8 @@
       return v.length < 2 ? "" : `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${e(fl.nafn)}</h2><a href="${ROT}index.html?f=${e(fl.id)}">Allar fréttir í flokknum</a></header><div class="innan">${spjald(v[0], { p: 1 })}<div class="linur">${v.slice(1).map(f => spjald(f)).join("")}</div></div></section>`;
     }).filter(Boolean);
     deildir.splice(1, 0, augl("bordi"));
-    return augl("bordi") + spjald(adal, { k: "opna", h: "h2", p: 1 }) + `<div class="tvaer">${valdar.map(f => spjald(f, { p: 1 })).join("")}</div>` +
+    efst = augl("bordi"); // borðinn er ofan við báða dálka svo Nýjast byrji í sömu línu og aðalfréttin
+    return spjald(adal, { k: "opna", h: "h2", p: 1 }) + `<div class="tvaer">${valdar.map(f => spjald(f, { p: 1 })).join("")}</div>` +
       `<div class="thrjar">${naestu.map(f => spjald(f)).join("")}</div>` + deildir.join("");
   }
 
@@ -101,7 +102,7 @@
 
   const drog = window.FORSKODUN, id = B.dataset.id, valinn = q.get("f"), leit = (q.get("leit") || "").trim();
   const frett = drog || (id && frettir.find(f => f.id === id));
-  let titill = G.vefur.nafn, efni;
+  let titill = G.vefur.nafn, efst = "", efni;
   if (id || drog) {
     if (frett) { titill = `${frett.titill} – ${titill}`; efni = grein(frett); }
     else efni = `<p class="tomt">Þessi frétt er ekki birt. <a href="${ROT}index.html"><u>Fara á forsíðu</u></a></p>`;
@@ -122,7 +123,7 @@
   document.getElementById("vefur").innerHTML = `<a class="sleppa" href="#efni">Beint í efnið</a>${drog ? '<div class="drog">Forskoðun. Þessi síða er ekki á vefnum.</div>' : ""}
   <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}. ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></header>
   <div class="val"><div class="rammi"><nav aria-label="Flokkar">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="Leita í fréttum" aria-label="Leita í fréttum"></form></div></div>
-  <div class="rammi grind"><main class="adal" id="efni">${efni}</main>${hlid()}</div>
+  <div class="rammi grind">${efst}<main class="adal" id="efni">${efni}</main>${hlid()}</div>
   <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="Flokkar í síðufæti">${tenglar}</nav></div></footer>`;
 
   // HTML-auglýsingar eru í fastri stærð og minnka með plássinu á litlum skjám
