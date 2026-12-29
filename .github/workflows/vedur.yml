@@ -1,0 +1,31 @@
+# Sækir viðvaranir og veðurspá á um 15 mínútna fresti og geymir á greininni „vedurgogn“.
+# Til að stöðva: Actions › Veðurgögn › ⋯ › Disable workflow.
+name: Veðurgögn
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: vedurgogn
+jobs:
+  saekja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - name: Sækja og geyma
+        run: |
+          mkdir gogn
+          if git fetch -q --depth 1 origin vedurgogn; then
+            for f in kort.json vidvaranir.json; do git show "FETCH_HEAD:$f" > "gogn/$f" || rm -f "gogn/$f"; done
+          fi
+          node .github/saekja-vedur.mjs gogn
+          # greinin er alltaf ein færsla, svo repóið stækki ekki
+          export GIT_INDEX_FILE="$RUNNER_TEMP/index"
+          (cd gogn && git --git-dir=../.git --work-tree=. add -f -A .)
+          faersla=$(git -c user.name=Skeytid -c user.email=ritill@skeytid.invalid commit-tree "$(git write-tree)" -m "Veðurgögn")
+          git push -q -f origin "$faersla:refs/heads/vedurgogn"
