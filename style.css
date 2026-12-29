@@ -44,6 +44,8 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .augl small{font-size:11px;color:var(--dauft)}
 .augl .plass{display:block;width:var(--b);max-width:100%;aspect-ratio:var(--b-n)/var(--h-n);background:#e2e8e5;overflow:hidden}
 .augl img,.augl video{display:block;width:100%;height:100%;object-fit:cover}
+.augl iframe{display:block;border:0;background:#fff;transform:scale(var(--k,1));transform-origin:0 0}
+.augl a.plass iframe{pointer-events:none}
 .augl .autt{display:grid;place-content:center;text-align:center;height:100%;color:#4e5f59;font-size:14px;border:1px dashed #9fb0a9}
 .augl .autt b{display:block;font:700 26px var(--serif);color:var(--fura);font-variant-numeric:tabular-nums}
 

@@ -44,7 +44,8 @@
     const [b, h] = STAERDIR[teg], virkar = G.auglysingar.filter(a => a.plass === teg && a.virk);
     const n = teljari[teg] = teljari[teg] === undefined ? Math.floor(Math.random() * 1000) : teljari[teg] + 1;
     const a = virkar[n % (virkar.length || 1)];
-    const inn = a && /\.mp4$/i.test(a.mynd) ? `<video src="${e(slod(a.mynd))}" poster="${e(slod(a.mynd.replace(/mp4$/i, "jpg")))}" muted loop playsinline ${kyrrt ? "controls preload=\"none\"" : "autoplay"} aria-label="${e(a.nafn || "Auglýsing")}"></video>` : a && a.mynd ? `<img src="${e(slod(a.mynd))}" alt="${e(a.nafn || "Auglýsing")}">` : `<span class="autt"><b>${b} × ${h}</b>Laust auglýsingapláss</span>`;
+    // HTML-auglýsing keyrir í lokuðum ramma og nær hvorki í síðuna né gögn lesandans. Með skráðri slóð er öll auglýsingin smellanleg, annars sér hún um smelli sjálf.
+    const inn = a && /\.html?$/i.test(a.mynd) ? `<iframe src="${e(slod(a.mynd))}" width="${b}" height="${h}" title="${e(a.nafn || "Auglýsing")}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" loading="lazy"${a.slod ? ' tabindex="-1"' : ""}></iframe>` : a && /\.mp4$/i.test(a.mynd) ? `<video src="${e(slod(a.mynd))}" poster="${e(slod(a.mynd.replace(/mp4$/i, "jpg")))}" muted loop playsinline ${kyrrt ? "controls preload=\"none\"" : "autoplay"} aria-label="${e(a.nafn || "Auglýsing")}"></video>` : a && a.mynd ? `<img src="${e(slod(a.mynd))}" alt="${e(a.nafn || "Auglýsing")}">` : `<span class="autt"><b>${b} × ${h}</b>Laust auglýsingapláss</span>`;
     const st = `class="plass" style="--b:${b}px;--b-n:${b};--h-n:${h}"`;
     return `<aside class="augl" aria-label="Auglýsing"><small>Auglýsing</small>${a && a.slod ? `<a ${st} href="${e(slod(a.slod))}" target="_blank" rel="sponsored noopener">${inn}</a>` : `<span ${st}>${inn}</span>`}</aside>`;
   }
@@ -123,6 +124,10 @@
   <div class="val"><div class="rammi"><nav aria-label="Flokkar">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="Leita í fréttum" aria-label="Leita í fréttum"></form></div></div>
   <div class="rammi grind"><main class="adal" id="efni">${efni}</main>${hlid()}</div>
   <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="Flokkar í síðufæti">${tenglar}</nav></div></footer>`;
+
+  // HTML-auglýsingar eru í fastri stærð og minnka með plássinu á litlum skjám
+  const maela = new ResizeObserver(v => { for (const x of v) x.target.style.setProperty("--k", x.contentRect.width / x.target.firstElementChild.width); });
+  document.querySelectorAll(".plass>iframe").forEach(f => maela.observe(f.parentElement));
 
   // greinin sem .github/workflows/vedur.yml heldur við
   // útgáfa veðurskránna: 6 (hækkaðu töluna þegar aðeins vedur*.js, vidvaranir.js eða kortinu er breytt, svo lesendur fái breytinguna strax)
