@@ -120,6 +120,7 @@
     const o = ORD[k.replace("andthunder", "")] || "";
     return o && thruma ? `${o} og þrumuveður` : o;
   }
+  window.VEDURLYSING = lysing;
   const takn = (kodi, st) => /^[a-z_]+$/.test(kodi || "") ? `<img src="vedur/${kodi}.svg" alt="${lysing(kodi)}" title="${lysing(kodi)}" width="${st}" height="${st}">` : `<span class="ekkert" aria-label="engin spá">–</span>`;
 
   // Spáin er á klukkustundar fresti fyrstu dagana en svo á sex stunda fresti.
@@ -198,7 +199,7 @@
 
   const finna = id => allir.find(s => s[0] === id);
   let valinn = finna(new URLSearchParams(location.search).get("stadur")) || finna(minni.les("skeytid-stadur")) || allir[0];
-  H.insertAdjacentHTML("beforeend", `<label class="v-val">Staður <select>${STADIR.map(([svaedi, v]) => `<optgroup label="${svaedi}">${v.map(s => `<option value="${s[0]}"${s === valinn ? " selected" : ""}>${s[1]}</option>`).join("")}</optgroup>`).join("")}</select></label><div class="v-spa" aria-live="polite"></div>`);
+  H.insertAdjacentHTML("beforeend", `<label class="v-val"><span>Spá fyrir</span> <select aria-label="Veldu stað">${STADIR.map(([svaedi, v]) => `<optgroup label="${svaedi}">${v.map(s => `<option value="${s[0]}"${s === valinn ? " selected" : ""}>${s[1]}</option>`).join("")}</optgroup>`).join("")}</select></label><div class="v-spa" aria-live="polite"></div>`);
   const val = H.querySelector("select"), reitur = H.querySelector(".v-spa");
   async function syna() {
     const s = valinn;

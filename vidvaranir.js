@@ -1,4 +1,4 @@
-// Viðvaranir Veðurstofu Íslands: borði á öllum síðum, listi og kort á síðunni Veður. Gögn: api.vedur.is, CC BY 4.0.
+// Viðvaranir Veðurstofu Íslands: borði á öllum síðum, listi og kort á síðunni Veður. Gögn: api.vedur.is, til vara Meteoalarm, CC BY 4.0.
 // Náist ekki samband er það sagt á síðunni Veður. Aldrei má líta út fyrir að engin viðvörun sé í gildi þegar það er óvíst.
 (() => {
   const SLOD = "https://api.vedur.is/cap/v1/capbroker/active/detailed/all";
@@ -37,20 +37,30 @@
   }
 
   const minni = { les: () => { try { return JSON.parse(localStorage.getItem(LYKILL)) || {}; } catch { return {}; } }, skrifa: v => { try { localStorage.setItem(LYKILL, JSON.stringify(v)); } catch { /* fullt eða lokað */ } } };
+  const na = async (slod, ms) => {
+    const s = await fetch(slod, { signal: AbortSignal.timeout(ms) });
+    if (!s.ok) throw new Error(s.status);
+    const t = await s.text();
+    return t.trim() ? JSON.parse(t) : [];
+  };
+  // Fyrst Veðurstofan sjálf; svari hún ekki er notað afrit frá Meteoalarm sem GitHub sækir á um 15 mínútna fresti.
   async function saekja() {
     const m = minni.les(), nu = Date.now();
-    if (m.sott && nu - m.sott < 5 * MIN) return m;
-    // eftir bilun er beðið í 2 mínútur áður en reynt er aftur
-    if (!(m.bilun && nu - m.bilun < 2 * MIN)) {
-      try {
-        const s = await fetch(SLOD, { signal: AbortSignal.timeout(15000) });
-        if (!s.ok) throw new Error(s.status);
-        const texti = await s.text(), nytt = { sott: Date.now(), v: lesa(texti.trim() ? JSON.parse(texti) : []) };
-        minni.skrifa(nytt);
-        return nytt;
-      } catch { minni.skrifa({ ...minni.les(), bilun: Date.now() }); }
+    if (m.athugad && nu - m.athugad < 5 * MIN) return m;
+    const afrit = na(`${window.VEDURGOGN}vidvaranir.json`, 15000).then(g => ({ sott: g.sott, v: lesa(g.v), afrit: true }));
+    afrit.catch(() => {});
+    let nytt = null, bilun = m.bilun;
+    // eftir bilun hjá Veðurstofunni er hún látin í friði í 10 mínútur
+    if (!(bilun && nu - bilun < 10 * MIN)) {
+      try { nytt = { sott: Date.now(), v: lesa(await na(SLOD, 6000)) }; bilun = 0; } catch { bilun = Date.now(); }
     }
-    return m.sott && nu - m.sott < 180 * MIN ? { ...m, gamalt: true } : null;
+    if (!nytt) try { nytt = await afrit; } catch { /* hvorug leiðin náðist */ }
+    const g = minni.les();
+    if (!nytt || !Number.isFinite(nytt.sott) || g.sott > nytt.sott) nytt = { ...g, athugad: 0 };
+    else nytt.athugad = Date.now();
+    minni.skrifa({ ...nytt, bilun });
+    const aldur = Date.now() - nytt.sott;
+    return aldur < 180 * MIN ? { ...nytt, gamalt: aldur > 90 * MIN || !nytt.athugad && aldur > 10 * MIN } : null;
   }
 
   const tengill = `${rot}index.html?f=vedur#vidvaranir`;
@@ -74,8 +84,8 @@
     if (!s) { reitur.innerHTML = `<h2>Viðvaranir</h2><p class="vv-ovist"><b>Ekki náðist í viðvaranir Veðurstofunnar.</b> Viðvaranir gætu verið í gildi. Sjáðu stöðuna á ${vedurstofan}.</p>`; return; }
     const d = new Date(s.sott), v = s.v;
     reitur.innerHTML = `<h2>Viðvaranir</h2>${s.gamalt ? `<p class="vv-ovist"><b>Ekki náðist í nýjustu viðvaranir.</b> Þetta er staðan eins og hún var kl. ${kl(d)}. Nýjar viðvaranir gætu hafa bæst við. Sjáðu ${vedurstofan}.</p>` : ""}` +
-      (v.length ? `<div class="vv-efni"><ul>${v.map(x => `<li class="vv-spjald"><p class="vv-haus vv-${x.litur}"><b>${LITIR[x.litur][1]} viðvörun: ${e(x.heiti)}</b><span>${x.fra <= Date.now() ? "Í gildi" : "Ekki hafin"}</span></p><h3>${e(x.svaedi || x.fyrirsogn)}</h3><p class="vv-timi">${stund(x.fra)} til ${stund(x.til)}</p><p>${x.svaedi && x.fyrirsogn ? `<b>${e(x.fyrirsogn)}.</b> ` : ""}${e(x.lysing)}</p></li>`).join("")}</ul>${kort(v)}</div>` : s.gamalt ? "" : `<p class="vv-engin">Engar viðvaranir eru í gildi.</p>`) +
-      `<p class="v-heimild">Sótt kl. ${kl(d)}. Heimild: <a href="https://www.vedur.is/vidvaranir/">Veðurstofa Íslands</a>, með leyfinu <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>. Kortið teiknar Skeytið eftir svæðum Veðurstofunnar.</p>`;
+      (v.length ? `<div class="vv-efni"><ul>${v.map(x => `<li><details class="vv-spjald"><summary><span class="vv-haus vv-${x.litur}"><b>${LITIR[x.litur][1]} viðvörun: ${e(x.heiti)}</b><span>${x.fra <= Date.now() ? "Í gildi" : "Ekki hafin"}</span></span><b class="vv-svaedi">${e(x.svaedi || x.fyrirsogn)}</b><span class="vv-timi">${stund(x.fra)} til ${stund(x.til)}</span></summary><p>${x.svaedi && x.fyrirsogn ? `<b>${e(x.fyrirsogn)}.</b> ` : ""}${e(x.lysing)}</p></details></li>`).join("")}</ul>${kort(v)}</div>` : s.gamalt ? "" : `<p class="vv-engin">Engar viðvaranir eru í gildi.</p>`) +
+      `<p class="v-heimild">Sótt kl. ${kl(d)}. Heimild: <a href="https://www.vedur.is/vidvaranir/">Veðurstofa Íslands</a>${s.afrit ? ` um <a href="https://www.meteoalarm.org/">Meteoalarm</a>` : ""}, með leyfinu <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>. Kortið teiknar Skeytið eftir svæðum Veðurstofunnar.${s.afrit ? ` Tafir geta orðið. Nýjustu viðvaranir eru alltaf á ${vedurstofan}.` : ""}</p>`;
   }
 
   async function syna() {

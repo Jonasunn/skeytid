@@ -104,7 +104,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 
 /* vedur */
 #vedur{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
-.v-val{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--dauft)}
+.v-val{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font:700 27px var(--serif);color:var(--litur);margin-top:10px}
 .v-val select{min-width:240px;padding:10px 12px;border:1px solid #9fb0a9;border-radius:4px;background:var(--flotur);color:var(--blek);font:600 16px var(--sans)}
 .v-spa{grid-column:1/-1;min-height:560px}
 .v-spa[aria-busy]{opacity:.55}
@@ -148,21 +148,44 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .vv-bordi{display:block;background:var(--vv);color:var(--vv-t);font-size:15px;padding:10px 0}
 .vv-bordi .rammi{display:block}.vv-bordi b{margin-right:8px}
 .vv-bordi:hover b{text-decoration:underline}
-#vidvaranir{order:1;grid-column:1/-1;scroll-margin-top:70px}.v-spa{order:2}
+#vidvaranir{order:1;grid-column:1/-1;scroll-margin-top:70px}#vedurkort{order:2;grid-column:1/-1}.v-val{order:3;grid-column:1/-1;justify-self:start}.v-spa{order:4}
 #vidvaranir h2{font-size:27px;margin-bottom:12px;color:var(--litur)}
 .vv-efni{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 .vv-efni ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.vv-spjald{background:var(--flotur);padding-bottom:14px;font-size:15px}
-.vv-spjald>*{padding-inline:16px}
-.vv-spjald h3{font-size:20px;margin-top:12px}
-.vv-haus{display:flex;justify-content:space-between;gap:12px;background:var(--vv);color:var(--vv-t);padding-block:7px}
-.vv-timi{color:var(--dauft);font-size:14px;margin:2px 0 6px}
-.vv-kort{width:100%;position:sticky;top:70px}
+.vv-efni li{min-width:0}
+.vv-spjald{background:var(--flotur);font-size:15px}
+.vv-spjald summary{cursor:pointer;list-style:none;display:grid;padding-bottom:10px;position:relative}
+.vv-spjald summary::-webkit-details-marker{display:none}
+.vv-spjald summary::after{content:"";position:absolute;right:18px;bottom:22px;width:8px;height:8px;border:solid var(--dauft);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.vv-spjald[open] summary::after{transform:rotate(225deg)}
+.vv-spjald summary>*,.vv-spjald>p{padding-inline:16px 40px}
+.vv-spjald>p{padding-bottom:14px}
+.vv-svaedi{font:700 19px/1.2 var(--serif);margin-top:9px}
+.vv-spjald summary .vv-haus{display:flex;justify-content:space-between;gap:12px;background:var(--vv);color:var(--vv-t);padding:6px 16px}
+.vv-timi{color:var(--dauft);font-size:14px}
+.vv-kort{width:100%}
 .vv-landid{fill:#cfd9d4}.vv-strond{fill:none;stroke:#5d6a65;stroke-width:.8}
 .vv-kort polygon{fill:var(--vv);stroke:#17211e;stroke-width:1}
 .vv-ovist{background:#fff3cd;border:1px solid #c9a227;padding:12px 16px;margin-bottom:14px}
 .vv-ovist a{text-decoration:underline}
 .vv-engin{background:var(--flotur);padding:12px 16px}
+
+/* vedurkort */
+#vedurkort h2{font-size:27px;margin-bottom:12px;color:var(--litur)}
+.vk-rammi{background:var(--flotur);padding:18px 24px 20px}
+.vk-timi{font:700 24px var(--serif)}.vk-timi::first-letter{text-transform:uppercase}
+.vk-kort{position:relative;aspect-ratio:580/420;max-width:860px;margin:auto}
+.vk-land{width:100%;height:100%}
+.vk-stadur{position:absolute;transform:translate(-50%,-50%);display:grid;grid-template-columns:auto auto;align-items:center;line-height:1.1}
+.vk-stadur[hidden]{display:none}
+.vk-stadur img{width:50px;height:50px;max-width:none}
+.vk-stadur b{font-size:18px;font-variant-numeric:tabular-nums;min-width:2.1em}
+.vk-stadur small{grid-column:1/-1;font-size:12px;color:#3c4945;white-space:nowrap}
+.vk-lina{max-width:860px;margin:10px auto 0}
+.vk-lina input{display:block;width:100%;height:32px;margin:0;accent-color:var(--litur);cursor:pointer}
+.vk-dagar{display:grid;font-size:14px;color:var(--dauft)}
+.vk-dagar span{border-left:1px solid #9fb0a9;padding-left:6px;min-height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vk-dagar span::first-letter{text-transform:uppercase}
 
 footer{background:#0c3530;color:#c9dad5;padding:36px 0;font-size:15px}
 footer .rammi{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:baseline;justify-content:space-between}
@@ -190,8 +213,12 @@ footer nav a:hover{color:#fff;text-decoration:underline}
   .grein{margin-inline:-14px}
   .hlid{grid-template-columns:minmax(0,1fr)}
   #vedur{grid-template-columns:minmax(0,1fr)}
-  .vv-efni{grid-template-columns:minmax(0,1fr)}.vv-kort{position:static;order:-1}#vidvaranir{scroll-margin-top:110px}
-  .v-val select{width:100%}
+  .vv-efni{grid-template-columns:minmax(0,1fr)}.vv-kort{order:-1}#vidvaranir{scroll-margin-top:110px}
+  .v-val{justify-self:stretch}.v-val select{width:100%}
+  .vk-rammi{padding:14px 10px}.vk-timi{font-size:19px;padding-inline:4px}
+  .vk-stor,.vk-stadur small{display:none}
+  .vk-stadur img{width:32px;height:32px}.vk-stadur b{font-size:14px}
+  .vk-dagar{font-size:12px}.vk-dagar span{padding-left:3px}
   .v-nuna{padding:18px}.v-adal b{font-size:56px}
   .v-haus{display:none}
   .v-lina{grid-template-columns:1fr auto 16px;gap:6px 12px;padding:12px 14px}

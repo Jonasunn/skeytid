@@ -109,7 +109,7 @@
     const fl = flokkur(valinn); titill = `${fl.nafn} – ${titill}`;
     const v = frettir.filter(f => f.flokkur === valinn);
     // flokkurinn Veður sýnir veðurspá efst; vedur.js fyllir hana út
-    efni = valinn !== "vedur" ? listi(fl.nafn, v, fl.litur) : `<section id="vedur" style="--litur:${e(fl.litur)}"><header class="titill-sidu"><h1>${e(fl.nafn)}</h1></header><div id="vidvaranir"></div></section>${augl("bordi")}` +
+    efni = valinn !== "vedur" ? listi(fl.nafn, v, fl.litur) : `<section id="vedur" style="--litur:${e(fl.litur)}"><header class="titill-sidu"><h1>${e(fl.nafn)}</h1></header><div id="vidvaranir"></div><div id="vedurkort"></div></section>${augl("bordi")}` +
       (v.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>Veðurfréttir</h2></header><div class="thrjar">${v.map(f => spjald(f, { p: 1 })).join("")}</div></section>` : "");
   } else efni = forsida();
   document.title = titill;
@@ -122,8 +122,11 @@
   <div class="rammi grind"><main class="adal" id="efni">${efni}</main>${hlid()}</div>
   <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="Flokkar í síðufæti">${tenglar}</nav></div></footer>`;
 
-  for (const n of [document.getElementById("vedur") && "vedur", !drog && "vidvaranir"].filter(Boolean)) {
+  // greinin sem .github/workflows/vedur.yml heldur við
+  window.VEDURGOGN = "https://raw.githubusercontent.com/Jonasunn/skeytid/vedurgogn/";
+  for (const n of [...(document.getElementById("vedur") ? ["vedur", "vedurkort"] : []), ...(drog ? [] : ["vidvaranir"])]) {
     const s = document.createElement("script");
+    s.async = false;
     s.src = `${ROT}${n}.js?v=${G.utgafa || ""}`;
     document.body.append(s);
   }

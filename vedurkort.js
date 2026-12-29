@@ -1,0 +1,54 @@
+// Íslandskort með veðurtáknum og tímalínu á síðunni Veður. Gögn: MET Norway, CC BY 4.0,
+// sótt af GitHub á um 15 mínútna fresti (.github/saekja-vedur.mjs) svo lesendur þurfi ekki að sækja spá fyrir hvern stað.
+(() => {
+  const H = document.getElementById("vedurkort");
+  if (!H) return;
+  const KLST = 36e5, FALDIR = ["selfoss", "myvatn", "holmavik", "nyidalur"]; // komast ekki fyrir í síma
+  const DAG = "sunnudagur mánudagur þriðjudagur miðvikudagur fimmtudagur föstudagur laugardagur".split(" ");
+  const MAN = "janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember".split(" ");
+  const tvo = n => String(n).padStart(2, "0");
+  const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const lysing = k => window.VEDURLYSING ? window.VEDURLYSING(k) : "";
+  const dagur = t => Math.floor(t / 864e5);
+  const dagheiti = t => { const m = dagur(t) - dagur(Date.now()); return m === 0 ? "Í dag" : m === 1 ? "Á morgun" : DAG[new Date(t).getUTCDay()]; };
+
+  function teikna(g) {
+    const nu = Date.now(), fyrsti = g.stadir[0].spa;
+    const nuna = fyrsti.find(([t, bil]) => t <= nu && nu < t + bil * KLST);
+    if (!nuna || nu - g.sott > 6 * KLST) throw new Error("gömul spá");
+    // núna, svo á þriggja stunda fresti og loks sex stunda fresti, fjóra daga fram í tímann
+    const skref = [nuna, ...fyrsti.filter(([t, bil]) => t > nuna[0] && t <= nu + 96 * KLST && (bil > 1 || new Date(t).getUTCHours() % 3 === 0))];
+    const stadir = g.stadir.map(s => ({ ...s, vid: new Map(s.spa.map(x => [x[0], x])) }));
+    const dagar = [];
+    for (const [t] of skref) dagar.at(-1)?.d === dagur(t) ? dagar.at(-1).n++ : dagar.push({ d: dagur(t), t, n: 1 });
+    const sott = new Date(g.sott);
+    H.innerHTML = `<h2>Veðrið á landinu</h2><div class="vk-rammi"><p class="vk-timi" id="vk-timi"></p>
+      <div class="vk-kort"><img class="vk-land" src="vedur/island.svg" alt="">${stadir.map(s => `<span class="vk-stadur${FALDIR.includes(s.id) ? " vk-stor" : ""}" style="left:${((s.l + 24.8) * 50 / 5.8).toFixed(2)}%;top:${((66.75 - s.b) * 118 / 4.2).toFixed(2)}%"><img alt=""><b></b><small>${e(s.nafn)}</small></span>`).join("")}</div>
+      <div class="vk-lina"><input type="range" min="0" max="${skref.length - 1}" value="0" step="1" aria-label="Tími spár"><div class="vk-dagar" aria-hidden="true" style="grid-template-columns:${dagar.map(d => `minmax(0,${d.n}fr)`).join(" ")}">${dagar.map(d => `<span>${d.n > 1 ? dagheiti(d.t) : ""}</span>`).join("")}</div></div>
+      </div><p class="v-heimild">Spá sótt kl. ${tvo(sott.getUTCHours())}:${tvo(sott.getUTCMinutes())}. Byggt á gögnum frá <a href="https://www.met.no/en">norsku veðurstofunni (MET Norway)</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>.</p>`;
+    const stika = H.querySelector("input"), reitir = [...H.querySelectorAll(".vk-stadur")];
+    function syna() {
+      const i = +stika.value, [t, bil] = skref[i], d = new Date(t), k = d.getUTCHours();
+      const texti = i ? `${dagheiti(t)}, ${d.getUTCDate()}. ${MAN[d.getUTCMonth()]}, kl. ${bil > 1 ? `${tvo(k)}–${tvo(k + bil)}` : `${tvo(k)}:00`}` : "Núna";
+      H.querySelector(".vk-timi").textContent = texti;
+      stika.setAttribute("aria-valuetext", texti);
+      stadir.forEach((s, n) => {
+        const x = s.vid.get(t), r = reitir[n], h = x && Math.round(x[2]);
+        r.hidden = !x || !/^[a-z_]+$/.test(x[3]);
+        if (r.hidden) return;
+        const m = r.querySelector("img"), b = r.querySelector("b");
+        m.src = `vedur/${x[3]}.svg`;
+        m.alt = lysing(x[3]);
+        r.title = `${s.nafn}: ${lysing(x[3])}`;
+        b.textContent = `${h < 0 ? "−" : ""}${Math.abs(h)}°`;
+        b.className = h < 0 ? "frost" : "hlyindi";
+      });
+    }
+    stika.addEventListener("input", syna);
+    syna();
+    // sækja öll táknin strax svo þau blikki ekki þegar stikan er dregin
+    for (const k of new Set(stadir.flatMap(s => skref.map(([t]) => s.vid.get(t)?.[3])).filter(Boolean))) new Image().src = `vedur/${k}.svg`;
+  }
+  fetch(`${window.VEDURGOGN}kort.json`, { signal: AbortSignal.timeout(15000) }).then(s => { if (!s.ok) throw new Error(s.status); return s.json(); }).then(teikna)
+    .catch(() => { H.innerHTML = `<h2>Veðrið á landinu</h2><p class="vv-engin">Ekki náðist í kortið. Spá fyrir einstaka staði er hér fyrir neðan.</p>`; });
+})();
