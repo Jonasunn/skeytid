@@ -32,17 +32,19 @@
     return `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#eef2ea" d="M0 0h800v450H0z"/><circle cx="${(120 + r() * 560).toFixed()}" cy="${(80 + r() * 70).toFixed()}" r="${(28 + r() * 34).toFixed()}" fill="#e8a33d"/>${lag}</svg>`;
   }
   const mynd = f => `<span class="mynd">${f.mynd ? `<img src="${e(slod(f.mynd))}" alt="${e(f.myndatexti)}" loading="lazy">` : landslag(f)}</span>`;
+  // Myndir fréttar; eldri fréttir eru aðeins með eina.
+  const myndir = f => f.myndir && f.myndir.length ? f.myndir : f.mynd ? [{ skra: f.mynd, texti: f.myndatexti }] : [];
   const til = f => `${ROT}frett/${e(f.id)}.html`;
   const merki = f => `<span class="fl">${e(flokkur(f.flokkur).nafn)}<time datetime="${e(f.dags)}">${stutt(f.dags)}</time></span>`;
   const spjald = (f, o = {}) => f ? `<article class="frett ${o.k || ""}" style="--litur:${e(flokkur(f.flokkur).litur)}"><a href="${til(f)}">${mynd(f)}<div class="texti" style="display:grid;gap:7px">${merki(f)}<${o.h || "h3"}>${e(f.titill)}</${o.h || "h3"}>${o.p ? `<p>${e(f.inngangur)}</p>` : ""}</div></a></article>` : "";
 
   // Auglýsingar: virkar auglýsingar í sömu stærð skiptast á milli plássa.
-  const teljari = {};
+  const teljari = {}, kyrrt = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function augl(teg) {
     const [b, h] = STAERDIR[teg], virkar = G.auglysingar.filter(a => a.plass === teg && a.virk);
     const n = teljari[teg] = teljari[teg] === undefined ? Math.floor(Math.random() * 1000) : teljari[teg] + 1;
     const a = virkar[n % (virkar.length || 1)];
-    const inn = a && a.mynd ? `<img src="${e(slod(a.mynd))}" alt="${e(a.nafn || "Auglýsing")}">` : `<span class="autt"><b>${b} × ${h}</b>Laust auglýsingapláss</span>`;
+    const inn = a && /\.mp4$/i.test(a.mynd) ? `<video src="${e(slod(a.mynd))}" poster="${e(slod(a.mynd.replace(/mp4$/i, "jpg")))}" muted loop playsinline ${kyrrt ? "controls preload=\"none\"" : "autoplay"} aria-label="${e(a.nafn || "Auglýsing")}"></video>` : a && a.mynd ? `<img src="${e(slod(a.mynd))}" alt="${e(a.nafn || "Auglýsing")}">` : `<span class="autt"><b>${b} × ${h}</b>Laust auglýsingapláss</span>`;
     const st = `class="plass" style="--b:${b}px;--b-n:${b};--h-n:${h}"`;
     return `<aside class="augl" aria-label="Auglýsing"><small>Auglýsing</small>${a && a.slod ? `<a ${st} href="${e(slod(a.slod))}" target="_blank" rel="sponsored noopener">${inn}</a>` : `<span ${st}>${inn}</span>`}</aside>`;
   }
@@ -82,14 +84,15 @@
       if (s.startsWith("> ")) return `<blockquote>${lina(s.slice(2).replace(/\n> ?/g, "\n"))}</blockquote>`;
       return `<p>${lina(s)}</p>`;
     });
-    if (v.length > 3) v.splice(3, 0, augl("kassi"));
     return v.join("");
   }
 
   function grein(f) {
+    // myndir sem eru hvorki efst né inni í textanum koma saman neðst
+    const adrar = myndir(f).filter(m => m.skra !== f.mynd && !String(f.meginmal).includes(`](${m.skra})`));
     const tengt = frettir.filter(x => x.id !== f.id && x.flokkur === f.flokkur).slice(0, 3), fl = flokkur(f.flokkur);
     return `<article class="grein" style="--litur:${e(fl.litur)}"><header class="haus-greinar"><a class="fl" href="${ROT}index.html?f=${e(fl.id)}">${e(fl.nafn)}</a><h1>${e(f.titill)}</h1><p class="inng">${e(f.inngangur)}</p><p class="hofundur">${f.hofundur ? `<b>${e(f.hofundur)}</b> ` : ""}${langt(f.dags)}</p></header>` +
-      `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal)}</div></article>${augl("bordi")}` +
+      `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal)}</div>${adrar.length ? `<div class="myndasafn">${adrar.map(m => `<figure><img src="${e(slod(m.skra))}" alt="${e(m.texti)}" loading="lazy">${m.texti ? `<figcaption>${e(m.texti)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}</article>${augl("bordi")}` +
       (tengt.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>Meira úr flokknum ${e(fl.nafn)}</h2></header><div class="thrjar">${tengt.map(x => spjald(x)).join("")}</div></section>` : "");
   }
 
@@ -114,4 +117,13 @@
   <div class="val"><div class="rammi"><nav aria-label="Flokkar">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="Leita í fréttum" aria-label="Leita í fréttum"></form></div></div>
   <div class="rammi grind"><main class="adal" id="efni">${efni}</main>${hlid()}</div>
   <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="Flokkar í síðufæti">${tenglar}</nav></div></footer>`;
+
+  // Vafrar geyma síður í nokkrar mínútur. Ef nýrri útgáfa er komin er hún sótt og síðan endurhlaðin, einu sinni.
+  if (G.utgafa && !drog && location.protocol.startsWith("http")) fetch(ROT + "utgafa.txt", { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(async ny => {
+    ny = ny.trim();
+    if (!ny || ny === G.utgafa || sessionStorage.getItem("skeytid-utgafa") === ny) return;
+    sessionStorage.setItem("skeytid-utgafa", ny);
+    await Promise.all([location.href.split("#")[0], ...["frettir.js", "app.js", "style.css"].map(s => ROT + s)].map(u => fetch(u, { cache: "reload" })));
+    location.reload();
+  }).catch(() => {});
 })();
