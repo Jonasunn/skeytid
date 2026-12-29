@@ -22,18 +22,25 @@
     const skref = [nuna, ...fyrsti.filter(([t, bil]) => t > nuna[0] && t <= nu + 96 * KLST && (bil > 1 || new Date(t).getUTCHours() % 3 === 0))];
     const stadir = g.stadir.map(s => ({ ...s, vid: new Map(s.spa.map(x => [x[0], x])) }));
     const dagar = [];
-    for (const [t] of skref) dagar.at(-1)?.d === dagur(t) ? dagar.at(-1).n++ : dagar.push({ d: dagur(t), t, n: 1 });
+    for (const [t] of skref) dagar.at(-1)?.d === dagur(t) ? dagar.at(-1).n++ : dagar.push({ d: dagur(t), t, n: 1, i: skref.findIndex(x => x[0] === t) });
+    // miðja hnappsins á stikunni í þrepi i (hnappurinn er 16 px breiður)
+    const hlutf = i => i / (skref.length - 1), stadsetning = i => `calc(8px + (100% - 16px) * ${hlutf(i).toFixed(4)})`;
     const sott = new Date(g.sott);
     H.innerHTML = `<h2>Veðrið á landinu</h2><div class="vk-rammi"><p class="vk-timi" id="vk-timi"></p>
       <div class="vk-kort"><img class="vk-land" src="vedur/island.svg?4" alt="">${stadir.map(s => `<span class="vk-stadur${FALDIR.includes(s.id) ? " vk-stor" : ""}" style="left:${(((s.l + 24.8) * 50 + 15) / 6.1).toFixed(2)}%;top:${(((66.75 - s.b) * 118 + 20) / 4.8).toFixed(2)}%;margin-left:${HNIKA[s.id] || 0}px"><img alt=""><span class="vk-midi"><b></b> <small>${e(s.nafn)}</small></span></span>`).join("")}</div>
-      <div class="vk-lina"><input type="range" min="0" max="${skref.length - 1}" value="0" step="1" aria-label="Tími spár"><div class="vk-dagar" aria-hidden="true" style="grid-template-columns:${dagar.map(d => `minmax(0,${d.n}fr)`).join(" ")}">${dagar.map(d => `<span>${d.n > 1 ? dagheiti(d.t) : ""}</span>`).join("")}</div></div>
+      <div class="vk-lina"><input type="range" min="0" max="${skref.length - 1}" value="0" step="1" aria-label="Tími spár"><div class="vk-klst" aria-hidden="true">${skref.map(([t], i) => { const k = new Date(t).getUTCHours(); return `<span data-i="${i}"${i && k % 12 === 0 ? "" : ' class="vk-auka"'} style="left:${stadsetning(i)}">${tvo(k)}</span>`; }).join("")}</div><div class="vk-dagar" aria-hidden="true">${dagar.map((d, n) => `<span style="left:${stadsetning(d.i)};width:calc((100% - 16px) * ${(hlutf(dagar[n + 1]?.i ?? skref.length - 1) - hlutf(d.i)).toFixed(4)})">${d.n > 2 ? dagheiti(d.t) : ""}</span>`).join("")}</div></div>
       </div><p class="v-heimild">Spá sótt kl. ${tvo(sott.getUTCHours())}:${tvo(sott.getUTCMinutes())}. Byggt á gögnum frá <a href="https://www.met.no/en">norsku veðurstofunni (MET Norway)</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>.</p>`;
-    const stika = H.querySelector("input"), reitir = [...H.querySelectorAll(".vk-stadur")];
+    const stika = H.querySelector("input"), reitir = [...H.querySelectorAll(".vk-stadur")], klst = [...H.querySelectorAll(".vk-klst span")];
     function syna() {
       const i = +stika.value, [t, bil] = skref[i], d = new Date(t), k = d.getUTCHours();
       const texti = i ? `${dagheiti(t)}, ${d.getUTCDate()}. ${MAN[d.getUTCMonth()]}, kl. ${bil > 1 ? `${tvo(k)}–${tvo(k + bil)}` : `${tvo(k)}:00`}` : "Núna";
       H.querySelector(".vk-timi").textContent = texti;
       stika.setAttribute("aria-valuetext", texti);
+      klst.forEach((x, n) => {
+        const kl = tvo(new Date(skref[n][0]).getUTCHours());
+        x.classList.toggle("vk-valin", n === i);
+        x.textContent = n !== i ? kl : n ? `${kl}:00` : "Núna";
+      });
       stadir.forEach((s, n) => {
         const x = s.vid.get(t), r = reitir[n], h = x && Math.round(x[2]);
         r.hidden = !x || !/^[a-z_]+$/.test(x[3]);
@@ -47,6 +54,7 @@
       });
     }
     stika.addEventListener("input", syna);
+    H.querySelector(".vk-klst").addEventListener("click", a => { if (a.target.dataset.i) { stika.value = a.target.dataset.i; syna(); } });
     syna();
     // sækja öll táknin strax svo þau blikki ekki þegar stikan er dregin
     for (const k of new Set(stadir.flatMap(s => skref.map(([t]) => s.vid.get(t)?.[3])).filter(Boolean))) new Image().src = `vedur/kort/${k}.svg`;

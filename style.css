@@ -174,18 +174,21 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 #vedurkort h2{font-size:27px;margin-bottom:12px;color:var(--litur)}
 .vk-rammi{background:var(--flotur);padding:18px 24px 20px}
 .vk-timi{font:700 24px var(--serif)}.vk-timi::first-letter{text-transform:uppercase}
-.vk-kort{position:relative;aspect-ratio:610/480;margin:12px 0 0;background:#6d9db5;overflow:hidden}
+.vk-kort{position:relative;aspect-ratio:610/480;margin:12px 0 0;background:#fff;overflow:hidden}
 .vk-land{width:100%;height:100%}
 .vk-stadur{position:absolute;transform:translate(-50%,-56%);display:grid;justify-items:center;line-height:1.2}
 .vk-stadur[hidden]{display:none}
-.vk-stadur img{width:74px;height:74px;max-width:none;margin-bottom:-1px;filter:drop-shadow(0 0 1.5px rgb(255 255 255/.95))}
-.vk-midi{background:#fff;border-radius:4px;padding:1px 7px 2px;white-space:nowrap}
+.vk-stadur img{width:74px;height:74px;max-width:none;margin-bottom:-1px;filter:drop-shadow(0 0 1.5px rgb(12 53 48/.75))}
+.vk-midi{background:#fff;box-shadow:0 0 0 1px #b9c7c1;border-radius:4px;padding:1px 7px 2px;white-space:nowrap}
 .vk-midi b{font-size:16px;font-variant-numeric:tabular-nums}
 .vk-midi small{font-size:12px;color:#3c4945}
 .vk-lina{margin-top:10px}
 .vk-lina input{display:block;width:100%;height:32px;margin:0;accent-color:var(--litur);cursor:pointer}
-.vk-dagar{display:grid;font-size:14px;color:var(--dauft)}
-.vk-dagar span{border-left:1px solid #9fb0a9;padding-left:6px;min-height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vk-klst{position:relative;height:28px;font-size:14px;font-variant-numeric:tabular-nums}
+.vk-klst span{position:absolute;top:2px;transform:translateX(-50%);padding:2px 5px;border-radius:4px;line-height:20px;white-space:nowrap;cursor:pointer}
+.vk-klst .vk-valin{z-index:1;background:var(--litur);color:#fff;font-weight:700}
+.vk-dagar{position:relative;height:22px;font-size:14px;color:var(--dauft)}
+.vk-dagar span{position:absolute;box-sizing:border-box;border-left:1px solid #9fb0a9;padding-left:6px;min-height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .vk-dagar span::first-letter{text-transform:uppercase}
 
 footer{background:#0c3530;color:#c9dad5;padding:36px 0;font-size:15px}
@@ -219,6 +222,7 @@ footer nav a:hover{color:#fff;text-decoration:underline}
   .vk-rammi{padding:14px 10px}.vk-timi{font-size:19px;padding-inline:4px}
   .vk-stor,.vk-stadur small{display:none}
   .vk-stadur img{width:46px;height:46px;margin-bottom:-1px}.vk-midi{padding:0 4px}.vk-midi b{font-size:13px}
+  .vk-klst{font-size:12px}.vk-klst span{padding:2px 3px}.vk-auka:not(.vk-valin){visibility:hidden}
   .vk-dagar{font-size:12px}.vk-dagar span{padding-left:3px}
   .v-nuna{padding:18px}.v-adal b{font-size:56px}
   .v-haus{display:none}
