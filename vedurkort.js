@@ -1,5 +1,6 @@
 // Íslandskort með veðurtáknum og tímalínu á síðunni Veður. Gögn: MET Norway, CC BY 4.0,
 // sótt af GitHub á um 15 mínútna fresti (.github/saekja-vedur.mjs) svo lesendur þurfi ekki að sækja spá fyrir hvern stað.
+// Táknin í vedur/kort/ eru þau sömu og í vedur/ nema tungl og rigning eru ljósari, svo þau sjáist á dökku landinu.
 (() => {
   const H = document.getElementById("vedurkort");
   if (!H) return;
@@ -24,7 +25,7 @@
     for (const [t] of skref) dagar.at(-1)?.d === dagur(t) ? dagar.at(-1).n++ : dagar.push({ d: dagur(t), t, n: 1 });
     const sott = new Date(g.sott);
     H.innerHTML = `<h2>Veðrið á landinu</h2><div class="vk-rammi"><p class="vk-timi" id="vk-timi"></p>
-      <div class="vk-kort"><img class="vk-land" src="vedur/island.svg?3" alt="">${stadir.map(s => `<span class="vk-stadur${FALDIR.includes(s.id) ? " vk-stor" : ""}" style="left:${(((s.l + 24.8) * 50 + 15) / 6.1).toFixed(2)}%;top:${(((66.75 - s.b) * 118 + 20) / 4.8).toFixed(2)}%;margin-left:${HNIKA[s.id] || 0}px"><img alt=""><span class="vk-midi"><b></b> <small>${e(s.nafn)}</small></span></span>`).join("")}</div>
+      <div class="vk-kort"><img class="vk-land" src="vedur/island.svg?4" alt="">${stadir.map(s => `<span class="vk-stadur${FALDIR.includes(s.id) ? " vk-stor" : ""}" style="left:${(((s.l + 24.8) * 50 + 15) / 6.1).toFixed(2)}%;top:${(((66.75 - s.b) * 118 + 20) / 4.8).toFixed(2)}%;margin-left:${HNIKA[s.id] || 0}px"><img alt=""><span class="vk-midi"><b></b> <small>${e(s.nafn)}</small></span></span>`).join("")}</div>
       <div class="vk-lina"><input type="range" min="0" max="${skref.length - 1}" value="0" step="1" aria-label="Tími spár"><div class="vk-dagar" aria-hidden="true" style="grid-template-columns:${dagar.map(d => `minmax(0,${d.n}fr)`).join(" ")}">${dagar.map(d => `<span>${d.n > 1 ? dagheiti(d.t) : ""}</span>`).join("")}</div></div>
       </div><p class="v-heimild">Spá sótt kl. ${tvo(sott.getUTCHours())}:${tvo(sott.getUTCMinutes())}. Byggt á gögnum frá <a href="https://www.met.no/en">norsku veðurstofunni (MET Norway)</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>.</p>`;
     const stika = H.querySelector("input"), reitir = [...H.querySelectorAll(".vk-stadur")];
@@ -38,7 +39,7 @@
         r.hidden = !x || !/^[a-z_]+$/.test(x[3]);
         if (r.hidden) return;
         const m = r.querySelector("img"), b = r.querySelector("b");
-        m.src = `vedur/${x[3]}.svg`;
+        m.src = `vedur/kort/${x[3]}.svg`;
         m.alt = lysing(x[3]);
         r.title = `${s.nafn}: ${lysing(x[3])}`;
         b.textContent = `${h < 0 ? "−" : ""}${Math.abs(h)}°`;
@@ -48,7 +49,7 @@
     stika.addEventListener("input", syna);
     syna();
     // sækja öll táknin strax svo þau blikki ekki þegar stikan er dregin
-    for (const k of new Set(stadir.flatMap(s => skref.map(([t]) => s.vid.get(t)?.[3])).filter(Boolean))) new Image().src = `vedur/${k}.svg`;
+    for (const k of new Set(stadir.flatMap(s => skref.map(([t]) => s.vid.get(t)?.[3])).filter(Boolean))) new Image().src = `vedur/kort/${k}.svg`;
   }
   fetch(`${window.VEDURGOGN}kort.json`, { signal: AbortSignal.timeout(15000) }).then(s => { if (!s.ok) throw new Error(s.status); return s.json(); }).then(teikna)
     .catch(() => { H.innerHTML = `<h2>Veðrið á landinu</h2><p class="vv-engin">Ekki náðist í kortið. Spá fyrir einstaka staði er hér fyrir neðan.</p>`; });
