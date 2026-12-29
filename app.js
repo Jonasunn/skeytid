@@ -109,7 +109,7 @@
     const fl = flokkur(valinn); titill = `${fl.nafn} – ${titill}`;
     const v = frettir.filter(f => f.flokkur === valinn);
     // flokkurinn Veður sýnir veðurspá efst; vedur.js fyllir hana út
-    efni = valinn !== "vedur" ? listi(fl.nafn, v, fl.litur) : `<section id="vedur" style="--litur:${e(fl.litur)}"><header class="titill-sidu"><h1>${e(fl.nafn)}</h1></header><div id="vidvaranir"></div><div id="vedurkort"></div></section>${augl("bordi")}` +
+    efni = valinn !== "vedur" ? listi(fl.nafn, v, fl.litur) : `<section id="vedur" style="--litur:${e(fl.litur)}"><header class="titill-sidu"><h1>${e(fl.nafn)}</h1></header><div id="vedurkort"></div><div id="vidvaranir"></div></section>${augl("bordi")}` +
       (v.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>Veðurfréttir</h2></header><div class="thrjar">${v.map(f => spjald(f, { p: 1 })).join("")}</div></section>` : "");
   } else efni = forsida();
   document.title = titill;
