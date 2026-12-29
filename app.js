@@ -132,11 +132,18 @@
   }
 
   // Vafrar geyma síður í nokkrar mínútur. Ef nýrri útgáfa er komin er hún sótt og síðan endurhlaðin, einu sinni.
-  if (G.utgafa && !drog && location.protocol.startsWith("http")) fetch(ROT + "utgafa.txt", { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(async ny => {
-    ny = ny.trim();
-    if (!ny || ny === G.utgafa || sessionStorage.getItem("skeytid-utgafa") === ny) return;
-    sessionStorage.setItem("skeytid-utgafa", ny);
-    await Promise.all([location.href.split("#")[0], ...["frettir.js", "app.js", "style.css"].map(s => ROT + s)].map(u => fetch(u, { cache: "reload" })));
-    location.reload();
-  }).catch(() => {});
+  // Rétt eftir sendingu geta þjónar GitHub enn svarað með gömlum skrám; þá er reynt aftur síðar en án þess að trufla lesturinn.
+  async function uppfaera(tilraun) {
+    const ny = await fetch(`${ROT}utgafa.txt?t=${Date.now()}`, { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => t.trim()).catch(() => "");
+    if (ny && ny !== G.utgafa && sessionStorage.getItem("skeytid-utgafa") !== ny) {
+      const [gogn] = await Promise.all(["frettir.js", "app.js", "style.css", location.href.split("#")[0]].map((u, i) => fetch(i < 3 ? ROT + u : u, { cache: "reload" }).then(r => r.text()).catch(() => "")));
+      if (gogn.includes(ny)) {
+        if (tilraun) return;
+        sessionStorage.setItem("skeytid-utgafa", ny);
+        return location.reload();
+      }
+    }
+    if (tilraun < 3) setTimeout(uppfaera, 45000, tilraun + 1);
+  }
+  if (G.utgafa && !drog && location.protocol.startsWith("http")) uppfaera(0);
 })();
