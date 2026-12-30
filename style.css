@@ -181,10 +181,13 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .vk-land{width:100%;height:100%}
 .vk-stadur{position:absolute;transform:translate(-50%,-56%);display:grid;justify-items:center;line-height:1.2}
 .vk-stadur[hidden]{display:none}
-.vk-stadur img{width:74px;height:74px;max-width:none;margin-bottom:-1px;filter:drop-shadow(0 0 1.5px rgb(12 53 48/.75))}
-.vk-midi{background:#fff;box-shadow:0 0 0 1px #b9c7c1;border-radius:4px;padding:1px 7px 2px;white-space:nowrap}
+.vk-stadur img{width:62px;height:62px;max-width:none;margin-bottom:-1px;filter:drop-shadow(0 0 1.5px rgb(12 53 48/.75))}
+.vk-midi{background:#fff;box-shadow:0 0 0 1px #b9c7c1;border-radius:4px;padding:1px 6px 2px;white-space:nowrap;text-align:center}
 .vk-midi b{font-size:16px;font-variant-numeric:tabular-nums}
-.vk-midi small{font-size:12px;color:#3c4945}
+.vk-midi small{display:block;font-size:12px;line-height:14px;color:#3c4945}
+.vk-vindur{margin-left:7px;white-space:nowrap}.vk-vindur[hidden]{display:none}
+.vk-vindur i{display:inline-block;margin-right:2px;font-style:normal;font-weight:700}.vk-vindur i[hidden]{display:none}
+.vk-efst{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px}.vk-skyring{font-size:14px;color:var(--dauft)}
 .vk-lina{margin-top:10px}
 .vk-lina input{display:block;width:100%;height:32px;margin:0;accent-color:var(--litur);cursor:pointer}
 .vk-klst{position:relative;height:28px;font-size:14px;font-variant-numeric:tabular-nums}
@@ -224,7 +227,7 @@ footer nav a:hover{color:#fff;text-decoration:underline}
   .v-val{justify-self:stretch}.v-val select{width:100%}
   .vk-rammi{padding:14px 10px}.vk-timi{font-size:19px;padding-inline:4px}
   .vk-stor,.vk-stadur small{display:none}
-  .vk-stadur img{width:46px;height:46px;margin-bottom:-1px}.vk-midi{padding:0 4px}.vk-midi b{font-size:13px}
+  .vk-stadur img{width:46px;height:46px;margin-bottom:-1px}.vk-midi{padding:0 4px}.vk-midi b{font-size:13px}.vk-vindur{margin-left:4px;font-size:12px}.vk-vindur i{margin-right:1px}.vk-skyring{font-size:12px;padding-inline:4px}
   .vk-klst{font-size:12px}.vk-klst span{padding:2px 3px}.vk-auka:not(.vk-valin){visibility:hidden}
   .vk-dagar{font-size:12px}.vk-dagar span{padding-left:3px}
   .v-nuna{padding:18px}.v-adal b{font-size:56px}
@@ -240,3 +243,4 @@ footer nav a:hover{color:#fff;text-decoration:underline}
   .v-dagar td small{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:400px){.vk-stadur img{width:38px;height:38px}.vk-midi{padding:0 3px}.vk-midi b{font-size:12px}.vk-vindur{margin-left:3px}}

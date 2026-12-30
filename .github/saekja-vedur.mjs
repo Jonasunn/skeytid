@@ -38,21 +38,22 @@ async function vidvaranir() {
 
 async function spa() {
   const eldri = lesa("kort.json");
-  if (eldri && eldri.rennur > nu) return console.log("Spáin er enn í gildi, ekkert sótt.");
+  const medVindi = g => g?.spa?.[0]?.length > 5; // eldra snið var án vinds
+  if (eldri && eldri.rennur > nu && eldri.stadir.every(medVindi)) return console.log("Spáin er enn í gildi, ekkert sótt.");
   let rennur = nu + KLST / 2;
   const stadir = [];
   for (const [id, nafn, b, l] of STADIR) {
     const g = eldri?.stadir.find(x => x.id === id);
-    const s = await saekja(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${b}&lon=${l}`, g?.breytt ? { "If-Modified-Since": g.breytt } : {});
+    const s = await saekja(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${b}&lon=${l}`, g?.breytt && medVindi(g) ? { "If-Modified-Since": g.breytt } : {});
     rennur = Math.max(rennur, Date.parse(s.headers.get("expires")) || 0);
     if (s.status === 304) stadir.push(g);
     else if (!s.ok) throw new Error(`MET Norway svaraði ${s.status} fyrir ${nafn}`);
     else {
       const r = (await s.json()).properties.timeseries;
-      // [tími, klukkustundir sem táknið nær yfir, hiti, tákn]
+      // [tími, klukkustundir sem táknið nær yfir, hiti, tákn, vindhraði í m/s, vindátt í gráðum]
       const spa = r.flatMap((x, i) => {
-        const t = Date.parse(x.time), bil = i + 1 < r.length && Date.parse(r[i + 1].time) - t === KLST ? 1 : 6, n = bil === 1 ? x.data.next_1_hours : x.data.next_6_hours;
-        return n && t < nu + 102 * KLST ? [[t, bil, x.data.instant.details.air_temperature, n.summary.symbol_code]] : [];
+        const t = Date.parse(x.time), bil = i + 1 < r.length && Date.parse(r[i + 1].time) - t === KLST ? 1 : 6, n = bil === 1 ? x.data.next_1_hours : x.data.next_6_hours, d = x.data.instant.details;
+        return n && t < nu + 102 * KLST ? [[t, bil, d.air_temperature, n.summary.symbol_code, d.wind_speed, d.wind_from_direction]] : [];
       });
       stadir.push({ id, nafn, b, l, breytt: s.headers.get("last-modified"), spa });
     }

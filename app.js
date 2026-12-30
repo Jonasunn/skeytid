@@ -135,7 +135,7 @@
   document.querySelectorAll(".plass>iframe").forEach(f => maela.observe(f.parentElement));
 
   // greinin sem .github/workflows/vedur.yml heldur við
-  // útgáfa veðurskránna: 7 (hækkaðu töluna þegar aðeins vedur*.js, vidvaranir.js eða kortinu er breytt, svo lesendur fái breytinguna strax)
+  // útgáfa veðurskránna: 8 (hækkaðu töluna þegar aðeins vedur*.js, vidvaranir.js eða kortinu er breytt, svo lesendur fái breytinguna strax)
   window.VEDURGOGN = "https://raw.githubusercontent.com/Jonasunn/skeytid/vedurgogn/";
   for (const n of [...(document.getElementById("vedur") ? ["vedur", "vedurkort"] : []), ...(drog ? [] : ["vidvaranir"])]) {
     const s = document.createElement("script");
