@@ -252,16 +252,29 @@
       t.dataset.skiptir = "1";
       t.dataset.mal = en ? "en" : "is";
       geymt.skrifa(t.dataset.mal);
-      if (!en && B.dataset.mal === "en" && location.protocol.startsWith("http")) history.replaceState(null, "", `../frett/${B.dataset.id}.html`);
       await Promise.all([en && saekjaEnsku(), hreyfa(t.querySelector("i"), en)]);
       const y = scrollY, u = new URL(location.href);
       if (u.searchParams.has("mal")) { u.searchParams.delete("mal"); history.replaceState(null, "", u); }
       teikna(en);
+      stillaSlod();
       scrollTo({ top: y, behavior: "instant" });
       document.querySelector(".mal").focus({ preventScroll: true });
     });
   }
-  if ((geymt.les() || B.dataset.mal) === "en") saekjaEnsku().then(() => teikna(true)); else teikna(false);
+  // Slóð fréttar fylgir tungumálinu, svo hlekkur sem er afritaður sýni rétta fyrirsögn á samfélagsmiðlum
+  async function stillaSlod() {
+    const id = B.dataset.id, mal = window.MAL, x = mal === "en" && window.ENSKA && window.ENSKA[id], f = G.frettir.find(f => f.id === id);
+    if (!f || window.FORSKODUN || !location.protocol.startsWith("http") || (mal === "en" && (!x || x.v !== stimpill(f)))) return;
+    const u = new URL(`${ROT}${mal === "en" ? "en" : "frett"}/${id}.html`, location.href);
+    if (u.pathname === location.pathname) return;
+    // ný þýðing getur verið komin á undan ensku síðunni sinni
+    if (mal === "en" && !await fetch(u, { method: "HEAD" }).then(r => r.ok, () => false)) return;
+    if (window.MAL !== mal) return;
+    const nu = new URL(location.href);
+    nu.searchParams.delete("mal");
+    history.replaceState(null, "", u.pathname + nu.search + nu.hash);
+  }
+  if ((geymt.les() || B.dataset.mal) === "en") saekjaEnsku().then(() => { teikna(true); stillaSlod(); }); else { teikna(false); stillaSlod(); }
 
   // Vafrar geyma síður í nokkrar mínútur. Ef nýrri útgáfa er komin er hún sótt og síðan endurhlaðin, einu sinni.
   // Rétt eftir sendingu geta þjónar GitHub enn svarað með gömlum skrám; þá er reynt aftur síðar en án þess að trufla lesturinn.
