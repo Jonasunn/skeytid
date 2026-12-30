@@ -112,7 +112,7 @@
     const deildir = flokkar.map(fl => {
       const allar = frettir.filter(f => f.flokkur === fl.id);
       const v = [...allar.filter(f => !synd.has(f)), ...allar.filter(f => synd.has(f))].slice(0, 4);
-      return v.length < 2 ? "" : `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${e(fl.nafn)}</h2><a href="${ROT}index.html?f=${e(fl.id)}">${T("Allar fréttir í flokknum", "All stories")}</a></header><div class="innan">${spjald(v[0], { p: 1 })}<div class="linur">${v.slice(1).map(f => spjald(f)).join("")}</div></div></section>`;
+      return v.length < 2 ? "" : `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${e(fl.nafn)}</h2><a href="${ROT}${e(fl.id)}.html">${T("Allar fréttir í flokknum", "All stories")}</a></header><div class="innan">${spjald(v[0], { p: 1 })}<div class="linur">${v.slice(1).map(f => spjald(f)).join("")}</div></div></section>`;
     }).filter(Boolean);
     deildir.splice(1, 0, augl("bordi"));
     efst = augl("bordi"); // borðinn er ofan við báða dálka svo Nýjast byrji í sömu línu og aðalfréttin
@@ -163,12 +163,12 @@
     // myndir sem eru hvorki efst né inni í textanum koma saman neðst
     const adrar = myndir(f).filter(m => m.skra !== f.mynd && !String(f.meginmal).includes(`](${m.skra})`));
     const tengt = frettir.filter(x => x.id !== f.id && x.flokkur === f.flokkur).slice(0, 3), fl = flokkur(f.flokkur);
-    return `<article class="grein"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(fl.litur)}">${f.othydd ? `<p class="othydd" lang="en">This story has not been translated yet and is shown in Icelandic.</p>` : ""}<header class="haus-greinar"><a class="fl" href="${ROT}index.html?f=${e(fl.id)}">${e(fl.nafn)}</a><h1>${e(f.titill)}</h1><p class="inng">${e(f.inngangur)}</p><p class="hofundur">${f.hofundur ? `<b>${e(f.hofundur)}</b> ` : ""}${langt(f.dags)}</p></header>` +
+    return `<article class="grein"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(fl.litur)}">${f.othydd ? `<p class="othydd" lang="en">This story has not been translated yet and is shown in Icelandic.</p>` : ""}<header class="haus-greinar"><a class="fl" href="${ROT}${e(fl.id)}.html">${e(fl.nafn)}</a><h1>${e(f.titill)}</h1><p class="inng">${e(f.inngangur)}</p><p class="hofundur">${f.hofundur ? `<b>${e(f.hofundur)}</b> ` : ""}${langt(f.dags)}</p></header>` +
       `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal)}</div>${adrar.length ? `<div class="myndasafn">${adrar.map(m => `<figure><img src="${e(slod(m.skra))}" alt="${e(m.texti)}" loading="lazy">${m.texti ? `<figcaption>${e(m.texti)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}</article>${augl("bordi")}` +
       (tengt.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${T("Meira úr flokknum", "More in")} ${e(fl.nafn)}</h2></header><div class="thrjar">${tengt.map(x => spjald(x)).join("")}</div></section>` : "");
   }
 
-  const drog = window.FORSKODUN, id = B.dataset.id, valinn = q.get("f"), leit = (q.get("leit") || "").trim();
+  const drog = window.FORSKODUN, id = B.dataset.id, valinn = B.dataset.flokkur || q.get("f"), leit = (q.get("leit") || "").trim();
   const frett = drog || (id && frettir.find(f => f.id === id));
   let titill = G.vefur.nafn, efst = "", efni;
   if (id || drog) {
@@ -186,9 +186,15 @@
       (v.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${T("Veðurfréttir", "Weather news")}</h2></header><div class="thrjar">${v.map(f => spjald(f, { p: 1 })).join("")}</div></section>` : "");
   } else efni = forsida();
   document.title = titill;
+  // eldri slóð flokks (index.html?f=vedur) breytist í síðu flokksins, svo hlekkur sem er afritaður sýni rétta forskoðun
+  if (q.has("f") && !B.dataset.flokkur && location.protocol.startsWith("http") && flokkar.some(f => f.id === valinn)) {
+    const u = new URL(`${valinn}.html${location.search}${location.hash}`, location.href);
+    u.searchParams.delete("f");
+    history.replaceState(null, "", u);
+  }
 
   const d = new Date(), nu = valinn || (frett && frett.flokkur);
-  const tenglar = flokkar.map(f => `<a href="${ROT}index.html?f=${e(f.id)}"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
+  const tenglar = flokkar.map(f => `<a href="${ROT}${e(f.id)}.html"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
   document.getElementById("vefur").innerHTML = `<a class="sleppa" href="#efni">${T("Beint í efnið", "Skip to content")}</a>${drog ? '<div class="drog">Forskoðun. Þessi síða er ekki á vefnum.</div>' : ""}
   <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><div class="haus-hlid"><button class="mal" type="button" data-mal="${window.MAL}" lang="${T("en", "is")}" aria-label="${T("IS / EN: Switch to English", "IS / EN: Skipta yfir á íslensku")}"><i></i><span>IS</span><span>EN</span></button><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}${T(".", "")} ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></div></header>
   <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>

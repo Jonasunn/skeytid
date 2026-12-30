@@ -67,7 +67,7 @@
     return aldur < 180 * MIN ? { ...nytt, gamalt: aldur > 90 * MIN || !nytt.athugad && aldur > 10 * MIN } : null;
   }
 
-  const tengill = `${rot}index.html?f=vedur#vidvaranir`;
+  const tengill = `${rot}vedur.html#vidvaranir`;
   function bordi(v) {
     if (!v.length || reitur) return;
     const litur = v[0].litur, efst = v.filter(x => x.litur === litur), hafnar = efst.filter(x => x.fra <= Date.now()).length;
