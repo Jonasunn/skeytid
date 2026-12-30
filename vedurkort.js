@@ -1,5 +1,6 @@
 // Íslandskort með veðurtáknum og tímalínu á síðunni Veður. Gögn: MET Norway, CC BY 4.0,
 // sótt af GitHub á um 15 mínútna fresti (.github/saekja-vedur.mjs) svo lesendur þurfi ekki að sækja spá fyrir hvern stað.
+// Tímasettar keyrslur á GitHub geta tafist um margar klukkustundir. Sé spáin eldri en 90 mínútna er hún því sótt beint frá MET Norway.
 // Táknin í vedur/kort/ eru þau sömu og í vedur/ nema tungl og rigning eru ljósari, svo þau sjáist á dökku landinu.
 (() => {
   const H = document.getElementById("vedurkort");
@@ -59,6 +60,28 @@
     // sækja öll táknin strax svo þau blikki ekki þegar stikan er dregin
     for (const k of new Set(stadir.flatMap(s => skref.map(([t]) => s.vid.get(t)?.[3])).filter(Boolean))) new Image().src = `vedur/kort/${k}.svg`;
   }
-  fetch(`${window.VEDURGOGN}kort.json`, { signal: AbortSignal.timeout(15000) }).then(s => { if (!s.ok) throw new Error(s.status); return s.json(); }).then(teikna)
+  async function beint(g) {
+    const LYKILL = "skeytid-kort", nu = Date.now();
+    try { const m = JSON.parse(localStorage.getItem(LYKILL)); if (m.rennur > nu && m.sott > g.sott) return m; } catch { /* ekkert geymt */ }
+    const stadir = [...g.stadir], rod = stadir.map((_, i) => i);
+    // fjórar sóknir í einu; sama snið og í .github/saekja-vedur.mjs
+    await Promise.all([1, 2, 3, 4].map(async () => {
+      for (let i; (i = rod.shift()) !== undefined;) {
+        const { id, nafn, b, l } = stadir[i];
+        const s = await fetch(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${b}&lon=${l}`, { signal: AbortSignal.timeout(15000) });
+        if (!s.ok) throw new Error(s.status);
+        const r = (await s.json()).properties.timeseries;
+        stadir[i] = { id, nafn, b, l, spa: r.flatMap((x, n) => {
+          const t = Date.parse(x.time), bil = n + 1 < r.length && Date.parse(r[n + 1].time) - t === KLST ? 1 : 6, v = bil === 1 ? x.data.next_1_hours : x.data.next_6_hours;
+          return v && t < nu + 102 * KLST ? [[t, bil, x.data.instant.details.air_temperature, v.summary.symbol_code]] : [];
+        }) };
+      }
+    }));
+    const nytt = { sott: nu, rennur: nu + KLST, stadir };
+    try { localStorage.setItem(LYKILL, JSON.stringify(nytt)); } catch { /* fullt eða lokað */ }
+    return nytt;
+  }
+  fetch(`${window.VEDURGOGN}kort.json`, { signal: AbortSignal.timeout(15000) }).then(s => { if (!s.ok) throw new Error(s.status); return s.json(); })
+    .then(g => Date.now() - g.sott > 1.5 * KLST ? beint(g).catch(() => g) : g).then(teikna)
     .catch(() => { H.innerHTML = `<p class="vv-engin">Ekki náðist í kortið. Spá fyrir einstaka staði er hér fyrir neðan.</p>`; });
 })();
