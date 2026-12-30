@@ -2,18 +2,21 @@
 // Náist ekki samband er það sagt á síðunni Veður. Aldrei má líta út fyrir að engin viðvörun sé í gildi þegar það er óvíst.
 (() => {
   const SLOD = "https://api.vedur.is/cap/v1/capbroker/active/detailed/all";
-  const LYKILL = "skeytid-vidvaranir", MIN = 6e4;
+  const EN = window.MAL === "en", T = (is, en) => EN ? en : is;
+  const NUMER = window.VIDVARANIR = (window.VIDVARANIR || 0) + 1; // hækkar þegar skipt er um tungumál, svo eldri keyrsla skrifi ekki yfir
+  const LYKILL = "skeytid-vidvaranir-2", MIN = 6e4;
   const rot = document.body.dataset.rot || "", reitur = document.getElementById("vidvaranir");
   const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const LITIR = { red: [3, "Rauð"], orange: [2, "Appelsínugul"], yellow: [1, "Gul"] };
+  const LITIR = { red: [3, T("Rauð", "Red")], orange: [2, T("Appelsínugul", "Orange")], yellow: [1, T("Gul", "Yellow")] };
   const EFTIR_STYRK = { minor: "", extreme: "red", severe: "orange", moderate: "yellow" };
   const SVAEDI = { IS005: "Vestfirðir", IS006: "Strandir og Norðurland vestra", IS007: "Norðurland eystra", IS008: "Austurland að Glettingi", IS009: "Austfirðir", IS010: "Suðausturland", IS011: "Miðhálendi" };
-  const DAG = ["sun.", "mán.", "þri.", "mið.", "fim.", "fös.", "lau."];
-  const MAN = "janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember".split(" ");
+  const SVAEDI_EN = { "Höfuðborgarsvæðið": "Capital Region", "Suðurland": "South Iceland", "Faxaflói": "Faxaflói Bay", "Breiðafjörður": "Breiðafjörður Bay", "Vestfirðir": "Westfjords", "Strandir og Norðurland vestra": "Strandir and Northwest Iceland", "Norðurland eystra": "Northeast Iceland", "Austurland að Glettingi": "East Iceland", "Austfirðir": "Eastfjords", "Suðausturland": "Southeast Iceland", "Miðhálendi": "Central Highlands", "Miðhálendið": "Central Highlands" };
+  const DAG = T(["sun.", "mán.", "þri.", "mið.", "fim.", "fös.", "lau."], ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
+  const MAN = T("janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember", "January February March April May June July August September October November December").split(" ");
 
   const timi = s => Date.parse(/(z|[+-]\d\d:?\d\d)$/i.test(s) ? s : `${s}Z`); // Ísland er alltaf á UTC
   const kl = d => `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-  const stund = t => { const d = new Date(t); return `${DAG[d.getUTCDay()]} ${d.getUTCDate()}. ${MAN[d.getUTCMonth()]} kl. ${kl(d)}`; };
+  const stund = t => { const d = new Date(t); return `${DAG[d.getUTCDay()]} ${d.getUTCDate()}${T(".", "")} ${MAN[d.getUTCMonth()]}${T(" kl.", ",")} ${kl(d)}`; };
 
   function svaedi(x) {
     const g = x.geocode_is || {}, v = [...Object.values(g).flat(), ...Object.keys(g)].map(String);
@@ -29,7 +32,8 @@
     const urelt = new Set(gogn.map(x => x.references && x.references.identifier).filter(Boolean));
     return gogn.filter(x => !/^cancel$/i.test(x.msgtype) && !urelt.has(x.identifier)).map(x => {
       const stig = JSON.stringify(x.parameter || {}).match(/;\s*(yellow|orange|red)\s*;/i);
-      const v = { litur: stig ? stig[1].toLowerCase() : EFTIR_STYRK[String(x.severity).toLowerCase()], heiti: String(x.event_is || "").replace(/^.*?viðvörun:\s*/i, ""), fyrirsogn: x.headline_is, lysing: x.description_is, svaedi: svaedi(x), fra: timi(x.onset), til: timi(x.expires), punktar: punktar(x.polygon) };
+      const v = { litur: stig ? stig[1].toLowerCase() : EFTIR_STYRK[String(x.severity).toLowerCase()], heiti: String(x.event_is || "").replace(/^.*?viðvörun:\s*/i, ""), fyrirsogn: x.headline_is, lysing: x.description_is, svaedi: svaedi(x), fra: timi(x.onset), til: timi(x.expires), punktar: punktar(x.polygon),
+        en: { heiti: String(x.event_en || "").replace(/^.*?warning:\s*/i, ""), fyrirsogn: x.headline_en, lysing: x.description_en, svaedi: Object.values(x.geocode_en || {}).flat().map(String)[0] } };
       // viðvörun sem ekki er hægt að túlka má ekki hverfa þegjandi
       if (!Number.isFinite(v.fra) || !Number.isFinite(v.til) || !v.heiti && !v.fyrirsogn || v.litur === undefined) throw new Error("ólæsileg viðvörun");
       return v;
@@ -68,7 +72,7 @@
     if (!v.length || reitur) return;
     const litur = v[0].litur, efst = v.filter(x => x.litur === litur), hafnar = efst.filter(x => x.fra <= Date.now()).length;
     const heiti = [...new Set(efst.map(x => x.heiti || x.fyrirsogn))].join(", "), svaedin = [...new Set(efst.map(x => x.svaedi).filter(Boolean))].join(", ");
-    document.querySelector(".val").insertAdjacentHTML("afterend", `<a class="vv-bordi vv-${litur}" href="${tengill}"><span class="rammi"><b>${LITIR[litur][1]} viðvörun: ${e(heiti)}</b> ${e(svaedin)}${svaedin ? ". " : ""}${hafnar === efst.length ? "Í gildi" : hafnar ? "Þegar í gildi á hluta svæðisins" : `Tekur gildi ${stund(Math.min(...efst.map(x => x.fra)))}`}</span></a>`);
+    document.querySelector(".val").insertAdjacentHTML("afterend", `<a class="vv-bordi vv-${litur}" href="${tengill}"><span class="rammi"><b>${LITIR[litur][1]} ${T("viðvörun", "warning")}: ${e(heiti)}</b> ${e(svaedin)}${svaedin ? ". " : ""}${hafnar === efst.length ? T("Í gildi", "In force") : hafnar ? T("Þegar í gildi á hluta svæðisins", "Already in force in part of the area") : `${T("Tekur gildi", "In force from")} ${stund(Math.min(...efst.map(x => x.fra)))}`}</span></a>`);
   }
 
   // Útlínur: Natural Earth (almenningseign). Vörpun: x = (lengd + 24,8) · 50, y = (66,75 − breidd) · 118
@@ -76,27 +80,31 @@
   function kort(v) {
     const m = v.filter(x => x.punktar.length).reverse(); // alvarlegustu efst
     if (!m.length) return "";
-    return `<svg class="vv-kort" viewBox="0 10 580 400" role="img" aria-label="Kort af Íslandi með svæðum þar sem viðvaranir eru"><defs><clipPath id="vv-land"><path d="${LAND}"/></clipPath></defs><path class="vv-landid" d="${LAND}"/><g clip-path="url(#vv-land)">${m.map(x => x.punktar.map(h => `<polygon class="vv-${x.litur}" points="${h.map(([b, l]) => `${((l + 24.8) * 50).toFixed(1)},${((66.75 - b) * 118).toFixed(1)}`).join(" ")}"><title>${e(x.svaedi)}: ${LITIR[x.litur][1]} viðvörun, ${e(x.heiti)}</title></polygon>`).join("")).join("")}</g><path class="vv-strond" d="${LAND}"/></svg>`;
+    return `<svg class="vv-kort" viewBox="0 10 580 400" role="img" aria-label="${T("Kort af Íslandi með svæðum þar sem viðvaranir eru", "Map of Iceland showing areas with warnings")}"><defs><clipPath id="vv-land"><path d="${LAND}"/></clipPath></defs><path class="vv-landid" d="${LAND}"/><g clip-path="url(#vv-land)">${m.map(x => x.punktar.map(h => `<polygon class="vv-${x.litur}" points="${h.map(([b, l]) => `${((l + 24.8) * 50).toFixed(1)},${((66.75 - b) * 118).toFixed(1)}`).join(" ")}"><title>${e(x.svaedi)}: ${LITIR[x.litur][1]} ${T("viðvörun", "warning")}, ${e(x.heiti)}</title></polygon>`).join("")).join("")}</g><path class="vv-strond" d="${LAND}"/></svg>`;
   }
-  const vedurstofan = `<a href="https://www.vedur.is/vidvaranir/">vef Veðurstofunnar</a>`;
+  const vedurstofan = T(`<a href="https://www.vedur.is/vidvaranir/">vef Veðurstofunnar</a>`, `<a href="https://en.vedur.is/alerts">the Icelandic Met Office website</a>`);
   function listi(s) {
     if (!reitur) return;
-    if (!s) { reitur.innerHTML = `<h2>Viðvaranir</h2><p class="vv-ovist"><b>Ekki náðist í viðvaranir Veðurstofunnar.</b> Viðvaranir gætu verið í gildi. Sjáðu stöðuna á ${vedurstofan}.</p>`; return; }
+    if (!s) { reitur.innerHTML = `<h2>${T("Viðvaranir", "Warnings")}</h2><p class="vv-ovist">${T("<b>Ekki náðist í viðvaranir Veðurstofunnar.</b> Viðvaranir gætu verið í gildi. Sjáðu stöðuna á", "<b>Warnings from the Icelandic Met Office could not be loaded.</b> Warnings may be in force. Check the status on")} ${vedurstofan}.</p>`; return; }
     const d = new Date(s.sott), v = s.v;
-    reitur.innerHTML = `<h2>Viðvaranir</h2>${s.gamalt ? `<p class="vv-ovist"><b>Ekki náðist í nýjustu viðvaranir.</b> Þetta er staðan eins og hún var kl. ${kl(d)}. Nýjar viðvaranir gætu hafa bæst við. Sjáðu ${vedurstofan}.</p>` : ""}` +
-      (v.length ? `<div class="vv-efni"><ul>${v.map(x => `<li><details class="vv-spjald"><summary><span class="vv-haus vv-${x.litur}"><b>${LITIR[x.litur][1]} viðvörun: ${e(x.heiti)}</b><span>${x.fra <= Date.now() ? "Í gildi" : "Ekki hafin"}</span></span><b class="vv-svaedi">${e(x.svaedi || x.fyrirsogn)}</b><span class="vv-timi">${stund(x.fra)} til ${stund(x.til)}</span></summary><p>${x.svaedi && x.fyrirsogn ? `<b>${e(x.fyrirsogn)}.</b> ` : ""}${e(x.lysing)}</p></details></li>`).join("")}</ul>${kort(v)}</div>` : s.gamalt ? "" : `<p class="vv-engin">Engar viðvaranir eru í gildi.</p>`) +
-      `<p class="v-heimild">Sótt kl. ${kl(d)}. Heimild: <a href="https://www.vedur.is/vidvaranir/">Veðurstofa Íslands</a>${s.afrit ? ` um <a href="https://www.meteoalarm.org/">Meteoalarm</a>` : ""}, með leyfinu <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>. Kortið teiknar Skeytið eftir svæðum Veðurstofunnar.${s.afrit ? ` Tafir geta orðið. Nýjustu viðvaranir eru alltaf á ${vedurstofan}.` : ""}</p>`;
+    reitur.innerHTML = `<h2>${T("Viðvaranir", "Warnings")}</h2>${s.gamalt ? `<p class="vv-ovist">${T(`<b>Ekki náðist í nýjustu viðvaranir.</b> Þetta er staðan eins og hún var kl. ${kl(d)}. Nýjar viðvaranir gætu hafa bæst við. Sjáðu`, `<b>The latest warnings could not be loaded.</b> This is the status as of ${kl(d)}. New warnings may have been issued. See`)} ${vedurstofan}.</p>` : ""}` +
+      (v.length ? `<div class="vv-efni"><ul>${v.map(x => `<li><details class="vv-spjald"><summary><span class="vv-haus vv-${x.litur}"><b>${LITIR[x.litur][1]} ${T("viðvörun", "warning")}: ${e(x.heiti)}</b><span>${x.fra <= Date.now() ? T("Í gildi", "In force") : T("Ekki hafin", "Not yet in force")}</span></span><b class="vv-svaedi">${e(x.svaedi || x.fyrirsogn)}</b><span class="vv-timi">${stund(x.fra)} ${T("til", "to")} ${stund(x.til)}</span></summary><p>${x.svaedi && x.fyrirsogn ? `<b>${e(x.fyrirsogn)}.</b> ` : ""}${e(x.lysing)}</p></details></li>`).join("")}</ul>${kort(v)}</div>` : s.gamalt ? "" : `<p class="vv-engin">${T("Engar viðvaranir eru í gildi.", "No warnings are in force.")}</p>`) +
+      `<p class="v-heimild">${T("Sótt kl.", "Retrieved at")} ${kl(d)}. ${T(`Heimild: <a href="https://www.vedur.is/vidvaranir/">Veðurstofa Íslands</a>`, `Source: <a href="https://en.vedur.is/alerts">Icelandic Met Office</a>`)}${s.afrit ? ` ${T("um", "via")} <a href="https://www.meteoalarm.org/">Meteoalarm</a>` : ""}, ${T("með leyfinu", "licensed under")} <a href="https://creativecommons.org/licenses/by/4.0/deed.${T("is", "en")}">CC BY 4.0</a>. ${T("Kortið teiknar Skeytið eftir svæðum Veðurstofunnar.", "Map drawn by Skeytið from the Met Office's warning areas.")}${s.afrit ? ` ${T("Tafir geta orðið. Nýjustu viðvaranir eru alltaf á", "There may be delays. The latest warnings are always on")} ${vedurstofan}.` : ""}</p>`;
   }
 
   async function syna() {
     let s = await saekja();
+    if (NUMER !== window.VIDVARANIR) return;
+    // enski textinn er frá Veðurstofunni; vanti hann er sá íslenski sýndur
+    if (s && EN) s = { ...s, v: s.v.map(x => ({ ...x, heiti: x.en?.heiti || x.heiti, fyrirsogn: x.en?.fyrirsogn?.replace(/\.$/, "") || x.fyrirsogn, lysing: x.en?.lysing || x.lysing, svaedi: SVAEDI_EN[x.svaedi] || x.en?.svaedi || x.svaedi })) };
     if (s) s = { ...s, v: s.v.filter(x => x.til > Date.now()).sort((a, b) => LITIR[b.litur][0] - LITIR[a.litur][0] || a.fra - b.fra) };
     document.querySelector(".vv-bordi")?.remove();
     if (s) bordi(s.v);
     listi(s);
     if (reitur && location.hash === "#vidvaranir") reitur.scrollIntoView();
   }
-  if (reitur) reitur.innerHTML = `<h2>Viðvaranir</h2><p class="vv-engin">Sæki viðvaranir…</p>`;
+  if (reitur) reitur.innerHTML = `<h2>${T("Viðvaranir", "Warnings")}</h2><p class="vv-engin">${T("Sæki viðvaranir…", "Loading warnings…")}</p>`;
   syna();
-  setInterval(() => { if (!document.hidden) syna(); }, 6 * MIN);
+  clearInterval(window.VIDVARANIR_KLUKKA);
+  window.VIDVARANIR_KLUKKA = setInterval(() => { if (!document.hidden) syna(); }, 6 * MIN);
 })();

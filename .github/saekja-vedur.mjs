@@ -24,10 +24,11 @@ async function vidvaranir() {
   const urelt = new Set(allar.flatMap(a => String(a.references || "").split(/\s+/).map(r => r.split(",")[1])));
   // sama snið og hjá Veðurstofunni, svo vefurinn lesi bæði eins
   const v = allar.filter(a => a.msgType !== "Cancel" && !urelt.has(a.identifier)).flatMap(a => {
-    const i = a.info.find(x => /^is/i.test(x.language)) || a.info[0];
+    const i = a.info.find(x => /^is/i.test(x.language)) || a.info[0], n = a.info.find(x => /^en/i.test(x.language));
     if (Date.parse(i.expires) <= nu) return [];
     return i.area.map(o => ({
       identifier: a.identifier, msgtype: a.msgType, severity: i.severity, event_is: i.event, headline_is: i.headline, description_is: i.description,
+      event_en: n?.event, headline_en: n?.headline, description_en: n?.description,
       onset: i.onset || i.effective, expires: i.expires, parameter: Object.fromEntries((i.parameter || []).map(p => [p.valueName, [p.value]])),
       geocode_is: { [o.areaDesc]: (o.geocode || []).map(g => g.value) }, polygon: o.polygon || [],
     }));

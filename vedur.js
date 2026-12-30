@@ -2,6 +2,7 @@
 (() => {
   const H = document.getElementById("vedur");
   if (!H) return;
+  const EN = window.MAL === "en", T = (is, en) => EN ? en : is;
   // [auðkenni, heiti, breidd, lengd]. Þjónustan hafnar hnitum með fleiri en 4 aukastöfum. Hnit: © OpenStreetMap.
   const STADIR = [
     ["Höfuðborgarsvæðið", [
@@ -89,20 +90,22 @@
       ["thorlakshofn", "Þorlákshöfn", 63.8562, -21.3866],
     ]],
   ];
+  const SVAEDI_EN = { "Höfuðborgarsvæðið": "Capital Region", "Suðurnes": "Reykjanes Peninsula", "Vesturland": "West Iceland", "Vestfirðir": "Westfjords", "Norðurland vestra": "Northwest Iceland", "Norðurland eystra": "Northeast Iceland", "Austurland": "East Iceland", "Suðurland": "South Iceland" };
   const allir = STADIR.flatMap(s => s[1]);
-  const MAN = "janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember".split(" ");
-  const DAG = "sunnudagur mánudagur þriðjudagur miðvikudagur fimmtudagur föstudagur laugardagur".split(" ");
-  const TIMABIL = ["Nótt", "Morgunn", "Síðdegi", "Kvöld"];
+  const MAN = T("janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember", "January February March April May June July August September October November December").split(" ");
+  const DAG = T("sunnudagur mánudagur þriðjudagur miðvikudagur fimmtudagur föstudagur laugardagur", "Sunday Monday Tuesday Wednesday Thursday Friday Saturday").split(" ");
+  const TIMABIL = T(["Nótt", "Morgunn", "Síðdegi", "Kvöld"], ["Night", "Morning", "Afternoon", "Evening"]);
   const KLST = 36e5;
 
-  const tala = (n, a = 0) => { const s = Math.abs(n).toFixed(a); return (n < 0 && +s ? "−" : "") + s.replace(".", ","); };
+  const tala = (n, a = 0) => { const s = Math.abs(n).toFixed(a); return (n < 0 && +s ? "−" : "") + (EN ? s : s.replace(".", ",")); };
   const hiti = n => { const h = Math.round(n); return `<span class="${h < 0 ? "frost" : "hlyindi"}">${tala(h)}°</span>`; };
   const tvo = n => String(n).padStart(2, "0");
-  const dagsetning = d => `${d.getUTCDate()}. ${MAN[d.getUTCMonth()]}`;
-  const attir = ["norðan", "norðaustan", "austan", "suðaustan", "sunnan", "suðvestan", "vestan", "norðvestan"];
+  const dagsetning = d => `${d.getUTCDate()}${T(".", "")} ${MAN[d.getUTCMonth()]}`;
+  const attir = T(["norðan", "norðaustan", "austan", "suðaustan", "sunnan", "suðvestan", "vestan", "norðvestan"], ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]);
   const att = g => attir[Math.round(g / 45) % 8];
   const VINDSTIG = [[.3, "logn"], [1.6, "andvari"], [3.4, "kul"], [5.5, "gola"], [8, "stinningsgola"], [10.8, "kaldi"], [13.9, "stinningskaldi"], [17.2, "allhvass vindur"], [20.8, "hvassviðri"], [24.5, "stormur"], [28.5, "rok"], [32.7, "ofsaveður"], [Infinity, "fárviðri"]];
-  const vindheiti = m => VINDSTIG.find(v => m < v[0])[1];
+  const VINDSTIG_EN = ["calm", "light air", "light breeze", "gentle breeze", "moderate breeze", "fresh breeze", "strong breeze", "near gale", "gale", "strong gale", "storm", "violent storm", "hurricane force"];
+  const vindheiti = m => { const i = VINDSTIG.findIndex(v => m < v[0]); return T(VINDSTIG[i][1], VINDSTIG_EN[i]); };
   const vindur = v => `<span class="vindur"><i style="transform:rotate(${Math.round(v.att)}deg)" aria-hidden="true">↓</i>${tala(v.hradi)} m/s</span>`;
   const urkoma = mm => mm >= .05 ? `${tala(mm, 1)} mm` : "–";
 
@@ -115,13 +118,22 @@
     lightsnow: "lítils háttar snjókoma", snow: "snjókoma", heavysnow: "mikil snjókoma",
     lightsnowshowers: "lítils háttar él", snowshowers: "él", heavysnowshowers: "mikil él",
   };
+  const ORD_EN = {
+    clearsky: "clear sky", fair: "fair", partlycloudy: "partly cloudy", cloudy: "cloudy", fog: "fog",
+    lightrain: "light rain", rain: "rain", heavyrain: "heavy rain",
+    lightrainshowers: "light rain showers", rainshowers: "rain showers", heavyrainshowers: "heavy rain showers",
+    lightsleet: "light sleet", sleet: "sleet", heavysleet: "heavy sleet",
+    lightsleetshowers: "light sleet showers", sleetshowers: "sleet showers", heavysleetshowers: "heavy sleet showers",
+    lightsnow: "light snow", snow: "snow", heavysnow: "heavy snow",
+    lightsnowshowers: "light snow showers", snowshowers: "snow showers", heavysnowshowers: "heavy snow showers",
+  };
   function lysing(kodi) {
     const k = kodi.replace(/_.*/, "").replace("lightss", "lights"), thruma = k.includes("andthunder");
-    const o = ORD[k.replace("andthunder", "")] || "";
-    return o && thruma ? `${o} og þrumuveður` : o;
+    const o = T(ORD, ORD_EN)[k.replace("andthunder", "")] || "";
+    return o && thruma ? `${o} ${T("og þrumuveður", "and thunder")}` : o;
   }
   window.VEDURLYSING = lysing;
-  const takn = (kodi, st) => /^[a-z_]+$/.test(kodi || "") ? `<img src="vedur/${kodi}.svg" alt="${lysing(kodi)}" title="${lysing(kodi)}" width="${st}" height="${st}">` : `<span class="ekkert" aria-label="engin spá">–</span>`;
+  const takn = (kodi, st) => /^[a-z_]+$/.test(kodi || "") ? `<img src="vedur/${kodi}.svg" alt="${lysing(kodi)}" title="${lysing(kodi)}" width="${st}" height="${st}">` : `<span class="ekkert" aria-label="${T("engin spá", "no forecast")}">–</span>`;
 
   // Spáin er á klukkustundar fresti fyrstu dagana en svo á sex stunda fresti.
   function lesa(gogn) {
@@ -156,7 +168,7 @@
 
   function dagheiti(d) {
     const munur = Math.floor(d / 864e5) - Math.floor(Date.now() / 864e5);
-    return munur === 0 ? "Í dag" : munur === 1 ? "Á morgun" : DAG[d.getUTCDay()];
+    return munur === 0 ? T("Í dag", "Today") : munur === 1 ? T("Á morgun", "Tomorrow") : DAG[d.getUTCDay()];
   }
 
   function teikna(stadur, s) {
@@ -164,17 +176,17 @@
     if (!r.length) throw new Error("tóm spá");
     const n = r[0], sott = new Date(s.sott);
     return `<div class="v-nuna"><div class="v-adal">${takn(n.takn || n.takn6, 112)}<p><b>${hiti(n.hiti)}</b><span>${lysing(n.takn || n.takn6 || "")}</span></p></div>
-      <dl><div><dt>Vindur</dt><dd>${vindur(n)}<small>${n.hradi < .3 ? "logn" : `${att(n.att)}átt, ${vindheiti(n.hradi)}`}</small></dd></div>
-      ${Number.isFinite(n.finnst) ? `<div><dt>Finnst eins og</dt><dd>${hiti(n.finnst)}</dd></div>` : ""}
-      <div><dt>Úrkoma</dt><dd>${tala(n.urkoma, 1)} mm<small>næstu ${n.bil === 1 ? "klukkustund" : "sex stundir"}</small></dd></div>
-      <div><dt>Raki</dt><dd>${tala(n.raki)}%</dd></div><div><dt>Loftþrýstingur</dt><dd>${tala(n.thrystingur)} hPa</dd></div></dl></div>
-      <h2>Næstu dagar</h2>
-      <div class="v-dagar"><div class="v-lina v-haus" aria-hidden="true"><span></span><span class="v-takn">${TIMABIL.map(t => `<span>${t}</span>`).join("")}</span><span>Hiti</span><span>Úrkoma</span><span>Mesti vindur</span></div>
+      <dl><div><dt>${T("Vindur", "Wind")}</dt><dd>${vindur(n)}<small>${n.hradi < .3 ? T("logn", "calm") : T(`${att(n.att)}átt, ${vindheiti(n.hradi)}`, `from the ${att(n.att)}, ${vindheiti(n.hradi)}`)}</small></dd></div>
+      ${Number.isFinite(n.finnst) ? `<div><dt>${T("Finnst eins og", "Feels like")}</dt><dd>${hiti(n.finnst)}</dd></div>` : ""}
+      <div><dt>${T("Úrkoma", "Precipitation")}</dt><dd>${tala(n.urkoma, 1)} mm<small>${n.bil === 1 ? T("næstu klukkustund", "next hour") : T("næstu sex stundir", "next six hours")}</small></dd></div>
+      <div><dt>${T("Raki", "Humidity")}</dt><dd>${tala(n.raki)}%</dd></div><div><dt>${T("Loftþrýstingur", "Air pressure")}</dt><dd>${tala(n.thrystingur)} hPa</dd></div></dl></div>
+      <h2>${T("Næstu dagar", "Coming days")}</h2>
+      <div class="v-dagar"><div class="v-lina v-haus" aria-hidden="true"><span></span><span class="v-takn">${TIMABIL.map(t => `<span>${t}</span>`).join("")}</span><span>${T("Hiti", "Temperature")}</span><span>${T("Úrkoma", "Precipitation")}</span><span>${T("Mesti vindur", "Strongest wind")}</span></div>
       ${dagar(r).map(d => `<details><summary class="v-lina"><span class="v-dagur"><b>${dagheiti(d.d)}</b>${dagsetning(d.d)}</span>
         <span class="v-takn">${d.takn.map((t, i) => `<span><small>${TIMABIL[i]}</small>${takn(t, 44)}</span>`).join("")}</span>
-        <span class="v-hiti">${hiti(d.max)} / ${hiti(d.min)}</span><span class="v-urkoma">${urkoma(d.urkoma)}</span><span>${vindur(d.vindur)}</span></summary>
-        <table><thead><tr><th>Kl.</th><th>Veður</th><th>Hiti</th><th>Finnst eins og</th><th>Úrkoma</th><th>Vindur</th></tr></thead><tbody>${d.v.map(x => `<tr><td>${tvo(x.klst)}${x.bil > 1 ? `–${tvo(x.klst + x.bil)}` : ""}</td><td>${takn(x.takn, 32)}</td><td>${hiti(x.hiti)}</td><td>${Number.isFinite(x.finnst) ? hiti(x.finnst) : "–"}</td><td>${urkoma(x.urkoma)}</td><td>${vindur(x)} <small>${att(x.att)}</small></td></tr>`).join("")}</tbody></table></details>`).join("")}</div>
-      <p class="v-heimild">${s.gamalt ? "<b>Ekki náðist í nýja spá. Þetta er síðasta spá sem var sótt.</b> " : ""}<b>${stadur[1]}:</b> Spá sótt ${dagsetning(sott)} kl. ${tvo(sott.getUTCHours())}:${tvo(sott.getUTCMinutes())}. Byggt á gögnum frá <a href="https://www.met.no/en">norsku veðurstofunni (MET Norway)</a>, sem einnig birtast á <a href="https://www.yr.no/en">yr.no</a>, með leyfinu <a href="https://creativecommons.org/licenses/by/4.0/deed.is">CC BY 4.0</a>. Samantekt og þýðing er okkar. Vafrinn þinn sækir spána beint þangað.</p>`;
+        <span class="v-hiti">${hiti(d.max)} / ${hiti(d.min)}</span><span class="v-urkoma" data-heiti="${T("Úrkoma", "Precipitation")}: ">${urkoma(d.urkoma)}</span><span>${vindur(d.vindur)}</span></summary>
+        <table><thead><tr>${T(["Kl.", "Veður", "Hiti", "Finnst eins og", "Úrkoma", "Vindur"], ["Time", "Weather", "Temp.", "Feels like", "Precip.", "Wind"]).map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${d.v.map(x => `<tr><td>${tvo(x.klst)}${x.bil > 1 ? `–${tvo(x.klst + x.bil)}` : ""}</td><td>${takn(x.takn, 32)}</td><td>${hiti(x.hiti)}</td><td>${Number.isFinite(x.finnst) ? hiti(x.finnst) : "–"}</td><td>${urkoma(x.urkoma)}</td><td>${vindur(x)} <small>${att(x.att)}</small></td></tr>`).join("")}</tbody></table></details>`).join("")}</div>
+      <p class="v-heimild">${s.gamalt ? `<b>${T("Ekki náðist í nýja spá. Þetta er síðasta spá sem var sótt.", "A new forecast could not be loaded. This is the last one retrieved.")}</b> ` : ""}<b>${stadur[1]}:</b> ${T("Spá sótt", "Forecast retrieved")} ${dagsetning(sott)} ${T("kl.", "at")} ${tvo(sott.getUTCHours())}:${tvo(sott.getUTCMinutes())}. ${T("Byggt á gögnum frá", "Based on data from")} <a href="https://www.met.no/en">${T("norsku veðurstofunni (MET Norway)", "MET Norway")}</a>, ${T("sem einnig birtast á", "also shown on")} <a href="https://www.yr.no/en">yr.no</a>, ${T("með leyfinu", "licensed under")} <a href="https://creativecommons.org/licenses/by/4.0/deed.${T("is", "en")}">CC BY 4.0</a>. ${T("Samantekt og þýðing er okkar. Vafrinn þinn sækir spána beint þangað.", "The summary is ours. Your browser retrieves the forecast directly from them.")}</p>`;
   }
 
   // Skilmálar: ekki má sækja sömu spá aftur fyrr en hún rennur út.
@@ -199,14 +211,14 @@
 
   const finna = id => allir.find(s => s[0] === id);
   let valinn = finna(new URLSearchParams(location.search).get("stadur")) || finna(minni.les("skeytid-stadur")) || allir[0];
-  H.insertAdjacentHTML("beforeend", `<label class="v-val"><span>Spá fyrir</span> <select aria-label="Veldu stað">${STADIR.map(([svaedi, v]) => `<optgroup label="${svaedi}">${v.map(s => `<option value="${s[0]}"${s === valinn ? " selected" : ""}>${s[1]}</option>`).join("")}</optgroup>`).join("")}</select></label><div class="v-spa" aria-live="polite"></div>`);
+  H.insertAdjacentHTML("beforeend", `<label class="v-val"><span>${T("Spá fyrir", "Forecast for")}</span> <select aria-label="${T("Veldu stað", "Choose a place")}">${STADIR.map(([svaedi, v]) => `<optgroup label="${T(svaedi, SVAEDI_EN[svaedi])}">${v.map(s => `<option value="${s[0]}"${s === valinn ? " selected" : ""}>${s[1]}</option>`).join("")}</optgroup>`).join("")}</select></label><div class="v-spa" aria-live="polite"></div>`);
   const val = H.querySelector("select"), reitur = H.querySelector(".v-spa");
   async function syna() {
     const s = valinn;
     reitur.setAttribute("aria-busy", "true");
-    if (!reitur.children.length) reitur.innerHTML = `<p class="tomt">Sæki veðurspá…</p>`;
+    if (!reitur.children.length) reitur.innerHTML = `<p class="tomt">${T("Sæki veðurspá…", "Loading forecast…")}</p>`;
     let html;
-    try { html = teikna(s, await spa(s)); } catch { html = `<p class="tomt">Ekki náðist í veðurspána fyrir ${s[1]}. Reyndu aftur eftir smástund.</p>`; }
+    try { html = teikna(s, await spa(s)); } catch { html = `<p class="tomt">${T(`Ekki náðist í veðurspána fyrir ${s[1]}. Reyndu aftur eftir smástund.`, `The forecast for ${s[1]} could not be loaded. Please try again shortly.`)}</p>`; }
     if (s !== valinn) return;
     reitur.innerHTML = html;
     reitur.removeAttribute("aria-busy");
@@ -220,6 +232,6 @@
     syna();
   });
   let teiknad = Date.now();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - teiknad > KLST / 2) { teiknad = Date.now(); syna(); } });
+  document.addEventListener("visibilitychange", () => { if (H.isConnected && !document.hidden && Date.now() - teiknad > KLST / 2) { teiknad = Date.now(); syna(); } });
   syna();
 })();

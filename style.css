@@ -22,6 +22,17 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .nafn::after{content:"";display:inline-block;width:.2em;height:.2em;margin-left:.07em;border-radius:50%;background:var(--glod)}
 .dagur{font-size:14px;color:#c9dad5;text-align:right}
 .dagur::first-letter{text-transform:uppercase}
+.haus-hlid{display:grid;justify-items:end;gap:10px}
+/* tungumálarofi: hreyfingin er í hreyfa() í app.js, 41 px er ferð hnappsins */
+.mal{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;width:88px;height:34px;padding:3px;border:0;border-radius:17px;background:#0c3530;color:#c9dad5;font:700 13px/1 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mal::after{content:"";position:absolute;inset:-6px}
+.mal i{position:absolute;left:3px;top:3px;width:41px;height:28px;border-radius:14px;background:var(--glod);transition:scale .15s}
+.mal[data-mal=en] i{transform:translateX(41px)}
+.mal:active i{scale:1.1 .88}
+.mal span{z-index:1;text-align:center;transition:color .2s .15s}
+.mal[data-mal=is] span:nth-of-type(1),.mal[data-mal=en] span:nth-of-type(2){color:#17211e}
+.mal:hover{background:#092a26}
+.othydd{color:var(--dauft)}small.othydd{margin-left:8px;font-size:12px;font-weight:400}p.othydd{margin-bottom:18px;font-size:14px}
 .val{background:#0c3530;position:sticky;top:0;z-index:5;color:#fff}
 .val .rammi{display:flex;align-items:center;gap:20px}
 .val nav{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
@@ -211,7 +222,7 @@ footer nav a:hover{color:#fff;text-decoration:underline}
 }
 @media(max-width:760px){
   .rammi{width:calc(100% - 28px)}
-  .haus-efst{padding:16px 0 12px}
+  .haus-efst{padding:16px 0 12px;gap:14px}.haus-hlid{gap:6px}
   .dagur span,.dagur br{display:none}
   .val .rammi{display:block}
   .leit{padding-bottom:10px}.leit input{width:100%}
@@ -236,7 +247,7 @@ footer nav a:hover{color:#fff;text-decoration:underline}
   .v-dagur{grid-row:1}.v-hiti{grid-row:1;grid-column:2}
   .v-dagar summary::after{grid-row:1;grid-column:3}
   .v-takn{grid-column:1/-1;grid-row:2}.v-takn small{display:block;font-size:12px;color:var(--dauft)}
-  .v-urkoma::before{content:"Úrkoma: "}
+  .v-urkoma::before{content:attr(data-heiti)}
   .v-lina>span:last-child{grid-column:2/-1}
   .v-dagar th,.v-dagar td{padding:5px 4px;font-size:13px}
   .v-dagar th:first-child,.v-dagar td:first-child{padding-left:14px}

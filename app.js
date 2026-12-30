@@ -5,20 +5,50 @@
   // fréttasíðurnar koma úr ritlinum án vefsíðutákns
   if (!document.querySelector('link[rel="icon"]')) for (const [rel, skra] of [["icon", "favicon.ico"], ["apple-touch-icon", "apple-touch-icon.png"]]) document.head.append(Object.assign(document.createElement("link"), { rel, href: ROT + skra }));
   const q = new URLSearchParams(location.search);
-  const STAERDIR = { bordi: [1018, 360], turn: [310, 400], kassi: [300, 250] };
+  const STAERDIR = { bordi: [1018, 360], turn: [310, 400], kassi: [300, 250], simi: [1080, 1080] };
+  // Símaútgáfur af 1018x360 auglýsingum, eftir auðkenni auglýsingar. Skrárnar eru í auglysingar-simi/ því ritillinn sendir aðeins skrár úr auglysingar/ sem frettir.js vísar í.
+  const SIMI = { "skeytid-bordi": "auglysingar-simi/skeytid-1080x1080.html" };
+  const simi = matchMedia("(max-width: 600px)");
   const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const slod = s => /^(https?:\/\/|mailto:)/i.test(s) ? s : /^[a-z][a-z0-9+.-]*:|^\/\//i.test(s) ? "#" : ROT + s;
+  // Enska: viðmótið er þýtt hér og í veðurskránum, fréttirnar eru í enska.js (agent/enska.mjs skrifar hana).
+  const geymt = { les: () => { try { return localStorage.getItem("skeytid-mal"); } catch { return null; } }, skrifa: m => { try { localStorage.setItem("skeytid-mal", m); } catch { /* lokað */ } } };
+  if (/^(is|en)$/.test(q.get("mal"))) geymt.skrifa(q.get("mal"));
+  let enska;
+  const saekjaEnsku = () => enska ||= new Promise(lokid => {
+    const s = document.createElement("script");
+    s.src = `${ROT}enska.js?t=${Math.floor(Date.now() / 3e5)}`;
+    s.onload = lokid;
+    s.onerror = () => { enska = null; lokid(); }; // fréttirnar birtast þá á íslensku
+    document.head.append(s);
+    setTimeout(lokid, 5000);
+  });
+  // sama fall er í agent/enska.mjs; þýðing á eldri útgáfu fréttar er ekki sýnd
+  const stimpill = f => { let h = 0x811c9dc5; for (const c of `${f.titill}\n${f.inngangur}\n${f.meginmal}`) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0; return h.toString(16); };
+  const FLOKKAR_EN = { innlent: "Iceland", erlent: "World", vidskipti: "Business", ithrottir: "Sport", menning: "Culture", vedur: "Weather" };
+
+  function teikna(EN) {
+  const T = (is, en) => EN ? en : is;
+  window.MAL = T("is", "en");
+  document.documentElement.lang = window.MAL;
+  const thydd = f => {
+    if (!EN) return f;
+    const x = window.ENSKA && window.ENSKA[f.id], texti = m => x.myndir[m.skra] || m.texti;
+    if (!x || x.v !== stimpill(f)) return { ...f, othydd: true };
+    return { ...f, titill: x.titill, inngangur: x.inngangur, meginmal: x.meginmal, myndatexti: x.myndir[f.mynd] || f.myndatexti, myndir: (f.myndir || []).map(m => ({ ...m, texti: texti(m) })), hofundur: f.hofundur === "Ritstjórn" ? "Editorial team" : f.hofundur };
+  };
   const nuna = Date.now();
-  const frettir = G.frettir.filter(f => new Date(f.dags) <= nuna).sort((a, b) => b.dags.localeCompare(a.dags));
-  const flokkur = id => G.flokkar.find(f => f.id === id) || { id: "", nafn: "Fréttir", litur: "#12463f" };
+  const frettir = G.frettir.filter(f => new Date(f.dags) <= nuna).sort((a, b) => b.dags.localeCompare(a.dags)).map(thydd);
+  const flokkar = G.flokkar.map(f => ({ ...f, nafn: T(f.nafn, FLOKKAR_EN[f.id] || f.nafn) }));
+  const flokkur = id => flokkar.find(f => f.id === id) || { id: "", nafn: T("Fréttir", "News"), litur: "#12463f" };
 
   // Dagsetningar eru ritaðar hér svo þær séu íslenskar í öllum vöfrum.
-  const MAN = "janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember".split(" ");
-  const DAG = "sunnudagur mánudagur þriðjudagur miðvikudagur fimmtudagur föstudagur laugardagur".split(" ");
+  const MAN = T("janúar febrúar mars apríl maí júní júlí ágúst september október nóvember desember", "January February March April May June July August September October November December").split(" ");
+  const DAG = T("sunnudagur mánudagur þriðjudagur miðvikudagur fimmtudagur föstudagur laugardagur", "Sunday Monday Tuesday Wednesday Thursday Friday Saturday").split(" ");
   const kl = d => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   const samiDagur = d => d.toDateString() === new Date().toDateString();
-  const stutt = s => { const d = new Date(s); return samiDagur(d) ? kl(d) : `${d.getDate()}.${d.getMonth() + 1}.`; };
-  const langt = s => { const d = new Date(s); return `${d.getDate()}. ${MAN[d.getMonth()]} ${d.getFullYear()} kl. ${kl(d)}`; };
+  const stutt = s => { const d = new Date(s); return samiDagur(d) ? kl(d) : T(`${d.getDate()}.${d.getMonth() + 1}.`, `${d.getDate()} ${MAN[d.getMonth()].slice(0, 3)}`); };
+  const langt = s => { const d = new Date(s); return T(`${d.getDate()}. ${MAN[d.getMonth()]} ${d.getFullYear()} kl. ${kl(d)}`, `${d.getDate()} ${MAN[d.getMonth()]} ${d.getFullYear()}, ${kl(d)}`); };
 
   // Frétt án myndar fær teiknað landslag í lit flokksins.
   function landslag(f) {
@@ -37,36 +67,42 @@
   // Myndir fréttar; eldri fréttir eru aðeins með eina.
   const myndir = f => f.myndir && f.myndir.length ? f.myndir : f.mynd ? [{ skra: f.mynd, texti: f.myndatexti }] : [];
   const til = f => `${ROT}frett/${e(f.id)}.html`;
-  const merki = f => `<span class="fl">${e(flokkur(f.flokkur).nafn)}<time datetime="${e(f.dags)}">${stutt(f.dags)}</time></span>`;
-  const spjald = (f, o = {}) => f ? `<article class="frett ${o.k || ""}" style="--litur:${e(flokkur(f.flokkur).litur)}"><a href="${til(f)}">${mynd(f)}<div class="texti" style="display:grid;gap:7px">${merki(f)}<${o.h || "h3"}>${e(f.titill)}</${o.h || "h3"}>${o.p ? `<p>${e(f.inngangur)}</p>` : ""}</div></a></article>` : "";
+  const merki = f => `<span class="fl">${e(flokkur(f.flokkur).nafn)}<time datetime="${e(f.dags)}">${stutt(f.dags)}</time>${f.othydd ? `<small class="othydd">In Icelandic</small>` : ""}</span>`;
+  const spjald = (f, o = {}) => f ? `<article class="frett ${o.k || ""}"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(flokkur(f.flokkur).litur)}"><a href="${til(f)}">${mynd(f)}<div class="texti" style="display:grid;gap:7px">${merki(f)}<${o.h || "h3"}>${e(f.titill)}</${o.h || "h3"}>${o.p ? `<p>${e(f.inngangur)}</p>` : ""}</div></a></article>` : "";
 
   // Auglýsingar: virkar auglýsingar í sömu stærð skiptast á milli plássa.
-  const teljari = {}, kyrrt = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const teljari = {}, AUGL = T("Auglýsing", "Advertisement");
   function augl(teg) {
-    const [b, h] = STAERDIR[teg], virkar = G.auglysingar.filter(a => a.plass === teg && a.virk);
+    const virkar = G.auglysingar.filter(a => a.plass === teg && a.virk);
     const n = teljari[teg] = teljari[teg] === undefined ? Math.floor(Math.random() * 1000) : teljari[teg] + 1;
     const a = virkar[n % (virkar.length || 1)];
+    return `<aside class="augl" aria-label="${AUGL}"${a && SIMI[a.id] ? ` data-simi="${e(a.id)}"` : ""}>${auglEfni(a, teg)}</aside>`;
+  }
+  // Eigi auglýsingin símaútgáfu kemur 1080x1080 í stað 1018x360 á mjóum skjá, annars minnkar sú breiða.
+  function auglEfni(a, teg) {
+    if (a && SIMI[a.id] && simi.matches) { a = { ...a, mynd: SIMI[a.id] }; teg = "simi"; }
+    const [b, h] = STAERDIR[teg];
     // HTML-auglýsing keyrir í lokuðum ramma og nær hvorki í síðuna né gögn lesandans. Með skráðri slóð er öll auglýsingin smellanleg, annars sér hún um smelli sjálf.
-    const inn = a && /\.html?$/i.test(a.mynd) ? `<iframe src="${e(slod(a.mynd))}" width="${b}" height="${h}" title="${e(a.nafn || "Auglýsing")}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" loading="lazy"${a.slod ? ' tabindex="-1"' : ""}></iframe>` : a && /\.mp4$/i.test(a.mynd) ? `<video src="${e(slod(a.mynd))}" poster="${e(slod(a.mynd.replace(/mp4$/i, "jpg")))}" muted loop playsinline ${kyrrt ? "controls preload=\"none\"" : "autoplay"} aria-label="${e(a.nafn || "Auglýsing")}"></video>` : a && a.mynd ? `<img src="${e(slod(a.mynd))}" alt="${e(a.nafn || "Auglýsing")}">` : `<span class="autt"><b>${b} × ${h}</b>Laust auglýsingapláss</span>`;
+    const inn = a && /\.html?$/i.test(a.mynd) ? `<iframe src="${e(slod(a.mynd))}" width="${b}" height="${h}" title="${e(a.nafn || AUGL)}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" loading="lazy"${a.slod ? ' tabindex="-1"' : ""}></iframe>` : a && /\.mp4$/i.test(a.mynd) ? `<video src="${e(slod(a.mynd))}" poster="${e(slod(a.mynd.replace(/mp4$/i, "jpg")))}" muted loop playsinline ${kyrrt ? "controls preload=\"none\"" : "autoplay"} aria-label="${e(a.nafn || AUGL)}"></video>` : a && a.mynd ? `<img src="${e(slod(a.mynd))}" alt="${e(a.nafn || AUGL)}">` : `<span class="autt"><b>${b} × ${h}</b>${T("Laust auglýsingapláss", "Advertising space available")}</span>`;
     const st = `class="plass" style="--b:${b}px;--b-n:${b};--h-n:${h}"`;
-    return `<aside class="augl" aria-label="Auglýsing"><small>Auglýsing</small>${a && a.slod ? `<a ${st} href="${e(slod(a.slod))}"${/^mailto:/i.test(a.slod) ? "" : ' target="_blank"'} rel="sponsored noopener">${inn}</a>` : `<span ${st}>${inn}</span>`}</aside>`;
+    return `<small>${AUGL}</small>${a && a.slod ? `<a ${st} href="${e(slod(a.slod))}"${/^mailto:/i.test(a.slod) ? "" : ' target="_blank"'} rel="sponsored noopener">${inn}</a>` : `<span ${st}>${inn}</span>`}`;
   }
 
-  const nyjast = () => `<section class="nyjast"><h2>Nýjast</h2><ol>${frettir.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
+  const nyjast = () => `<section class="nyjast"><h2>${T("Nýjast", "Latest")}</h2><ol>${frettir.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
   // ein 310x400 og ein 300x250 á hverri síðu, undir Nýjast. 1018x360 er tvisvar á forsíðu en einu sinni á undirsíðum
   const hlid = () => `<div class="hlid">${nyjast()}${augl("turn")}<div class="fylgir">${augl("kassi")}</div></div>`;
 
   function forsida() {
     const adal = frettir.find(f => f.forsida === "adal") || frettir[0];
-    if (!adal) return `<p class="tomt">Engar fréttir hafa verið birtar enn. Skrifaðu þá fyrstu í ReelNotes.</p>`;
+    if (!adal) return `<p class="tomt">${T("Engar fréttir hafa verið birtar enn. Skrifaðu þá fyrstu í ReelNotes.", "No stories have been published yet.")}</p>`;
     const rest = frettir.filter(f => f !== adal);
     const valdar = [...rest.filter(f => f.forsida === "valin"), ...rest.filter(f => f.forsida !== "valin")].slice(0, 2);
     const naestu = rest.filter(f => !valdar.includes(f)).slice(0, 6);
     const synd = new Set([adal, ...valdar, ...naestu]);
-    const deildir = G.flokkar.map(fl => {
+    const deildir = flokkar.map(fl => {
       const allar = frettir.filter(f => f.flokkur === fl.id);
       const v = [...allar.filter(f => !synd.has(f)), ...allar.filter(f => synd.has(f))].slice(0, 4);
-      return v.length < 2 ? "" : `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${e(fl.nafn)}</h2><a href="${ROT}index.html?f=${e(fl.id)}">Allar fréttir í flokknum</a></header><div class="innan">${spjald(v[0], { p: 1 })}<div class="linur">${v.slice(1).map(f => spjald(f)).join("")}</div></div></section>`;
+      return v.length < 2 ? "" : `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${e(fl.nafn)}</h2><a href="${ROT}index.html?f=${e(fl.id)}">${T("Allar fréttir í flokknum", "All stories")}</a></header><div class="innan">${spjald(v[0], { p: 1 })}<div class="linur">${v.slice(1).map(f => spjald(f)).join("")}</div></div></section>`;
     }).filter(Boolean);
     deildir.splice(1, 0, augl("bordi"));
     efst = augl("bordi"); // borðinn er ofan við báða dálka svo Nýjast byrji í sömu línu og aðalfréttin
@@ -78,7 +114,7 @@
   const titillSidu = (titill, litur, undir = "") => `<header class="titill-sidu" style="--litur:${e(litur)}"><h1>${e(titill)}</h1>${undir && `<h2>${undir}</h2>`}</header>`;
   function listi(titill, v, litur) {
     efst = titillSidu(titill, litur);
-    return (v.length ? spjald(v[0], { k: "opna", h: "h2", p: 1 }) + augl("bordi") + `<div class="thrjar">${v.slice(1).map(f => spjald(f, { p: 1 })).join("")}</div>` : `<p class="tomt">Ekkert fannst hér. Prófaðu annað leitarorð eða annan flokk.</p>`);
+    return (v.length ? spjald(v[0], { k: "opna", h: "h2", p: 1 }) + augl("bordi") + `<div class="thrjar">${v.slice(1).map(f => spjald(f, { p: 1 })).join("")}</div>` : `<p class="tomt">${T("Ekkert fannst hér. Prófaðu annað leitarorð eða annan flokk.", "Nothing was found. Try another search term or category.")}</p>`);
   }
 
   // Létt snið í meginmáli: ## millifyrirsögn, > tilvitnun, **feitletrað**, [texti](slóð), ![texti](mynd)
@@ -98,9 +134,9 @@
     // myndir sem eru hvorki efst né inni í textanum koma saman neðst
     const adrar = myndir(f).filter(m => m.skra !== f.mynd && !String(f.meginmal).includes(`](${m.skra})`));
     const tengt = frettir.filter(x => x.id !== f.id && x.flokkur === f.flokkur).slice(0, 3), fl = flokkur(f.flokkur);
-    return `<article class="grein" style="--litur:${e(fl.litur)}"><header class="haus-greinar"><a class="fl" href="${ROT}index.html?f=${e(fl.id)}">${e(fl.nafn)}</a><h1>${e(f.titill)}</h1><p class="inng">${e(f.inngangur)}</p><p class="hofundur">${f.hofundur ? `<b>${e(f.hofundur)}</b> ` : ""}${langt(f.dags)}</p></header>` +
+    return `<article class="grein"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(fl.litur)}">${f.othydd ? `<p class="othydd" lang="en">This story has not been translated yet and is shown in Icelandic.</p>` : ""}<header class="haus-greinar"><a class="fl" href="${ROT}index.html?f=${e(fl.id)}">${e(fl.nafn)}</a><h1>${e(f.titill)}</h1><p class="inng">${e(f.inngangur)}</p><p class="hofundur">${f.hofundur ? `<b>${e(f.hofundur)}</b> ` : ""}${langt(f.dags)}</p></header>` +
       `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal)}</div>${adrar.length ? `<div class="myndasafn">${adrar.map(m => `<figure><img src="${e(slod(m.skra))}" alt="${e(m.texti)}" loading="lazy">${m.texti ? `<figcaption>${e(m.texti)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}</article>${augl("bordi")}` +
-      (tengt.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>Meira úr flokknum ${e(fl.nafn)}</h2></header><div class="thrjar">${tengt.map(x => spjald(x)).join("")}</div></section>` : "");
+      (tengt.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${T("Meira úr flokknum", "More in")} ${e(fl.nafn)}</h2></header><div class="thrjar">${tengt.map(x => spjald(x)).join("")}</div></section>` : "");
   }
 
   const drog = window.FORSKODUN, id = B.dataset.id, valinn = q.get("f"), leit = (q.get("leit") || "").trim();
@@ -108,41 +144,86 @@
   let titill = G.vefur.nafn, efst = "", efni;
   if (id || drog) {
     if (frett) { titill = `${frett.titill} – ${titill}`; efni = grein(frett); }
-    else efni = `<p class="tomt">Þessi frétt er ekki birt. <a href="${ROT}index.html"><u>Fara á forsíðu</u></a></p>`;
+    else efni = `<p class="tomt">${T("Þessi frétt er ekki birt.", "This story is not published.")} <a href="${ROT}index.html"><u>${T("Fara á forsíðu", "Go to the front page")}</u></a></p>`;
   } else if (leit) {
     const o = leit.toLocaleLowerCase("is").split(/\s+/);
-    efni = listi(`Leit: ${leit}`, frettir.filter(f => { const t = `${f.titill} ${f.inngangur} ${f.meginmal} ${f.hofundur}`.toLocaleLowerCase("is"); return o.every(w => t.includes(w)); }), "#12463f");
+    efni = listi(`${T("Leit", "Search")}: ${leit}`, frettir.filter(f => { const t = `${f.titill} ${f.inngangur} ${f.meginmal} ${f.hofundur}`.toLocaleLowerCase("is"); return o.every(w => t.includes(w)); }), "#12463f");
   } else if (valinn) {
     const fl = flokkur(valinn); titill = `${fl.nafn} – ${titill}`;
     const v = frettir.filter(f => f.flokkur === valinn);
     // flokkurinn Veður sýnir veðurspá efst; vedur.js fyllir hana út
-    if (valinn === "vedur") efst = titillSidu(fl.nafn, fl.litur, "Veðrið á landinu");
+    if (valinn === "vedur") efst = titillSidu(fl.nafn, fl.litur, T("Veðrið á landinu", "Weather across Iceland"));
     efni = valinn !== "vedur" ? listi(fl.nafn, v, fl.litur) : `<section id="vedur" style="--litur:${e(fl.litur)}"><div id="vedurkort"></div><div id="vidvaranir"></div></section>${augl("bordi")}` +
-      (v.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>Veðurfréttir</h2></header><div class="thrjar">${v.map(f => spjald(f, { p: 1 })).join("")}</div></section>` : "");
+      (v.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${T("Veðurfréttir", "Weather news")}</h2></header><div class="thrjar">${v.map(f => spjald(f, { p: 1 })).join("")}</div></section>` : "");
   } else efni = forsida();
   document.title = titill;
 
   const d = new Date(), nu = valinn || (frett && frett.flokkur);
-  const tenglar = G.flokkar.map(f => `<a href="${ROT}index.html?f=${e(f.id)}"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
-  document.getElementById("vefur").innerHTML = `<a class="sleppa" href="#efni">Beint í efnið</a>${drog ? '<div class="drog">Forskoðun. Þessi síða er ekki á vefnum.</div>' : ""}
-  <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}. ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></header>
-  <div class="val"><div class="rammi"><nav aria-label="Flokkar">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="Leita í fréttum" aria-label="Leita í fréttum"></form></div></div>
+  const tenglar = flokkar.map(f => `<a href="${ROT}index.html?f=${e(f.id)}"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
+  document.getElementById("vefur").innerHTML = `<a class="sleppa" href="#efni">${T("Beint í efnið", "Skip to content")}</a>${drog ? '<div class="drog">Forskoðun. Þessi síða er ekki á vefnum.</div>' : ""}
+  <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><div class="haus-hlid"><button class="mal" type="button" data-mal="${window.MAL}" lang="${T("en", "is")}" aria-label="${T("IS / EN: Switch to English", "IS / EN: Skipta yfir á íslensku")}"><i></i><span>IS</span><span>EN</span></button><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}${T(".", "")} ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></div></header>
+  <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>
   <div class="rammi grind">${efst}<main class="adal" id="efni">${efni}</main>${hlid()}</div>
-  <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="Flokkar í síðufæti">${tenglar}</nav></div></footer>`;
+  <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav></div></footer>`;
+
+  rofi(EN);
 
   // HTML-auglýsingar eru í fastri stærð og minnka með plássinu á litlum skjám
   const maela = new ResizeObserver(v => { for (const x of v) x.target.style.setProperty("--k", x.contentRect.width / x.target.firstElementChild.width); });
-  document.querySelectorAll(".plass>iframe").forEach(f => maela.observe(f.parentElement));
+  const maelaRamma = () => document.querySelectorAll(".plass>iframe").forEach(f => maela.observe(f.parentElement));
+  maelaRamma();
+  simi.onchange = () => { // síma snúið eða glugga breytt
+    maela.disconnect();
+    document.querySelectorAll(".augl[data-simi]").forEach(x => { x.innerHTML = auglEfni(G.auglysingar.find(a => a.id === x.dataset.simi), "bordi"); });
+    maelaRamma();
+  };
 
   // greinin sem .github/workflows/vedur.yml heldur við
-  // útgáfa veðurskránna: 8 (hækkaðu töluna þegar aðeins vedur*.js, vidvaranir.js eða kortinu er breytt, svo lesendur fái breytinguna strax)
+  // útgáfa veðurskránna: 9 (hækkaðu töluna þegar aðeins vedur*.js, vidvaranir.js eða kortinu er breytt, svo lesendur fái breytinguna strax)
   window.VEDURGOGN = "https://raw.githubusercontent.com/Jonasunn/skeytid/vedurgogn/";
+  document.querySelectorAll("script[data-vedur]").forEach(s => s.remove());
   for (const n of [...(document.getElementById("vedur") ? ["vedur", "vedurkort"] : []), ...(drog ? [] : ["vidvaranir"])]) {
     const s = document.createElement("script");
     s.async = false;
+    s.dataset.vedur = n;
     s.src = `${ROT}${n}.js?v=${G.utgafa || ""}`;
     document.body.append(s);
   }
+  }
+
+  // Tungumálarofinn. Hnappurinn dregur sig saman, teygist á ferðinni og kremst við endann (squash and stretch).
+  const kyrrt = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function hreyfa(p, tilEnsku) {
+    if (kyrrt || !p.animate) return;
+    const D = 41, s = tilEnsku ? 1 : -1, a = tilEnsku ? 0 : D, b = D - a, x = (px, sx, sy) => `translateX(${px}px) scale(${sx},${sy})`;
+    return p.animate([
+      { offset: 0, transform: x(a, 1, 1), easing: "ease-out" },
+      { offset: .2, transform: x(a - s * 4, .8, 1.16), easing: "ease-in" },
+      { offset: .45, transform: x(D / 2, 1.55, .7), easing: "ease-out" },
+      { offset: .64, transform: x(b + s * 5, .74, 1.2), easing: "ease-in-out" },
+      { offset: .8, transform: x(b - s * 2, 1.12, .9), easing: "ease-in-out" },
+      { offset: .91, transform: x(b + s, .95, 1.04), easing: "ease-in-out" },
+      { offset: 1, transform: x(b, 1, 1) },
+    ], { duration: 620 }).finished.catch(() => {});
+  }
+  function rofi(EN) {
+    const t = document.querySelector(".mal");
+    t.addEventListener("pointerenter", saekjaEnsku, { once: true });
+    t.addEventListener("click", async () => {
+      if (t.dataset.skiptir) return;
+      const en = !EN;
+      t.dataset.skiptir = "1";
+      t.dataset.mal = en ? "en" : "is";
+      geymt.skrifa(t.dataset.mal);
+      await Promise.all([en && saekjaEnsku(), hreyfa(t.querySelector("i"), en)]);
+      const y = scrollY, u = new URL(location.href);
+      if (u.searchParams.has("mal")) { u.searchParams.delete("mal"); history.replaceState(null, "", u); }
+      teikna(en);
+      scrollTo({ top: y, behavior: "instant" });
+      document.querySelector(".mal").focus({ preventScroll: true });
+    });
+  }
+  if (geymt.les() === "en") saekjaEnsku().then(() => teikna(true)); else teikna(false);
 
   // Vafrar geyma síður í nokkrar mínútur. Ef nýrri útgáfa er komin er hún sótt og síðan endurhlaðin, einu sinni.
   // Rétt eftir sendingu geta þjónar GitHub enn svarað með gömlum skrám; þá er reynt aftur síðar en án þess að trufla lesturinn.
@@ -158,5 +239,5 @@
     }
     if (tilraun < 3) setTimeout(uppfaera, 45000, tilraun + 1);
   }
-  if (G.utgafa && !drog && location.protocol.startsWith("http")) uppfaera(0);
+  if (G.utgafa && !window.FORSKODUN && location.protocol.startsWith("http")) uppfaera(0);
 })();
