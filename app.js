@@ -127,12 +127,31 @@
     return (v.length ? spjald(v[0], { k: "opna", h: "h2", p: 1 }) + augl("bordi") + `<div class="thrjar">${v.slice(1).map(f => spjald(f, { p: 1 })).join("")}</div>` : `<p class="tomt">${T("Ekkert fannst hér. Prófaðu annað leitarorð eða annan flokk.", "Nothing was found. Try another search term or category.")}</p>`);
   }
 
+  // Atkvæðagreiðsla á Alþingi. Taflan kemur úr agent/althingi.mjs og stendur í meginmáli sem línurnar „já | Flokkur | Nafn, Nafn“ milli ::: og :::
+  const FLOKKAR_THING = { "Samfylkingin": "Social Democratic Alliance", "Sjálfstæðisflokkur": "Independence Party", "Viðreisn": "Viðreisn (Liberal Reform)", "Miðflokkurinn": "Centre Party", "Flokkur fólksins": "People's Party", "Framsóknarflokkur": "Progressive Party", "Utan þingflokka": "Independent" };
+  const KOSID = { lg: ["Lokaatkvæðagreiðsla um frumvarpið í heild", "Final vote on the whole bill"], þa: ["Lokaatkvæðagreiðsla um þingsályktunartillögu", "Final vote on a parliamentary resolution"], ft: ["Tillaga um að vísa málinu til ríkisstjórnarinnar", "Motion to refer the matter to the government"], bt: ["Breytingartillaga", "Amendment"], fy: ["Breytingartillaga", "Amendment"], gr: ["Einstakar greinar", "Individual articles"] };
+  function atkvaedi(s) {
+    const l = s.split("\n").slice(1, -1), gildi = n => (l.find(x => x.startsWith(n + ": ")) || "").slice(n.length + 2);
+    const radir = l.map(x => x.split(" | ")).filter(x => x.length === 3).map(([svar, fl, menn]) => ({ svar, fl, menn: menn.split(", ") }));
+    const SVOR = [["já", T("Já", "Yes"), "ja"], ["nei", T("Nei", "No"), "nei"], ["sat hjá", T("Sátu hjá", "Abstained"), "hja"], ["boðaði fjarvist", T("Boðuðu fjarvist", "Excused"), "burt"], ["fjarverandi", T("Fjarverandi", "Absent"), "burt"]];
+    const fj = (svar, fl) => radir.filter(r => svar.includes(r.svar) && (!fl || r.fl === fl)).reduce((a, r) => a + r.menn.length, 0);
+    const DALKAR = [["ja", ["já"], SVOR[0][1]], ["nei", ["nei"], SVOR[1][1]], ["hja", ["sat hjá"], SVOR[2][1]], ["burt", ["boðaði fjarvist", "fjarverandi"], T("Ekki í salnum", "Not present")]];
+    const heiti = f => T(f, FLOKKAR_THING[f] || f), oll = SVOR.map(x => x[0]);
+    const fl = [...new Set(radir.map(r => r.fl))].sort((a, b) => fj(oll, b) - fj(oll, a)), k = KOSID[gildi("tegund")] || ["Atkvæðagreiðsla", "Vote"], ja = /^samþ/.test(gildi("úrslit"));
+    return `<section class="atkv" aria-label="${T("Atkvæðagreiðsla á Alþingi", "Vote in Althingi")}"><header><b class="${ja ? "ja" : "nei"}">${ja ? T("Samþykkt", "Passed") : T("Fellt", "Rejected")}</b><p>${T(`<strong>${e(gildi("mál").replace(/^./, c => c.toUpperCase()))}</strong><br>`, "")}${T(...k)}, ${langt(gildi("tími"))}</p></header>
+      <ul class="a-tolur">${DALKAR.map(([c, sv, n]) => `<li class="${c}"><b>${fj(sv)}</b>${n}</li>`).join("")}</ul>
+      <div class="a-sula" aria-hidden="true">${DALKAR.map(([c, sv]) => fj(sv) ? `<i class="${c}" style="flex:${fj(sv)}"></i>` : "").join("")}</div>
+      <h3>${T("Eftir flokkum", "By party")}</h3><table><thead><tr><th scope="col">${T("Flokkur", "Party")}</th>${DALKAR.map(d => `<th scope="col">${d[2]}</th>`).join("")}</tr></thead><tbody>${fl.map(f => `<tr><th scope="row">${e(heiti(f))}</th>${DALKAR.map(([c, sv]) => { const n = fj(sv, f); return `<td${n ? ` class="${c}"` : ""}>${n || "–"}</td>`; }).join("")}</tr>`).join("")}</tbody></table>
+      ${SVOR.map(([sv, n, c]) => fj([sv]) ? `<div class="a-hopur ${c}"><h3>${n} <span>${fj([sv])}</span></h3><dl>${radir.filter(r => r.svar === sv).map(r => `<div><dt>${e(heiti(r.fl))} <span>${r.menn.length}</span></dt><dd><ul>${r.menn.map(m => `<li>${e(m)}</li>`).join("")}</ul></dd></div>`).join("")}</dl></div>` : "").join("")}</section>`;
+  }
+
   // Létt snið í meginmáli: ## millifyrirsögn, > tilvitnun, **feitletrað**, [texti](slóð), ![texti](mynd)
   function meginmal(t) {
     const lina = s => e(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, a, b) => `<a href="${slod(b)}">${a}</a>`).replace(/\n/g, "<br>");
     const v = String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).map(s => {
       const m = s.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
       if (m) return `<figure><img src="${e(slod(m[2]))}" alt="${e(m[1])}"><figcaption>${e(m[1])}</figcaption></figure>`;
+      if (/^::: atkvæði \d+\n[\s\S]*\n:::$/.test(s)) return atkvaedi(s);
       if (s.startsWith("## ")) return `<h2>${lina(s.slice(3))}</h2>`;
       if (s.startsWith("> ")) return `<blockquote>${lina(s.slice(2).replace(/\n> ?/g, "\n"))}</blockquote>`;
       return `<p>${lina(s)}</p>`;
