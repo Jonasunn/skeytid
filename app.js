@@ -35,7 +35,7 @@
   });
   // sama fall er í agent/enska.mjs; þýðing á eldri útgáfu fréttar er ekki sýnd
   const stimpill = f => { let h = 0x811c9dc5; for (const c of `${f.titill}\n${f.inngangur}\n${f.meginmal}`) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0; return h.toString(16); };
-  const FLOKKAR_EN = { innlent: "Iceland", erlent: "World", vidskipti: "Business", ithrottir: "Sport", menning: "Culture", vedur: "Weather" };
+  const FLOKKAR_EN = { innlent: "Iceland", erlent: "World", vidskipti: "Business", taekni: "Technology", ithrottir: "Sport", menning: "Culture", vedur: "Weather" };
 
   function teikna(EN) {
   const T = (is, en) => EN ? en : is;
