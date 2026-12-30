@@ -1,9 +1,12 @@
-# Sækir viðvaranir og veðurspá á um 15 mínútna fresti og geymir á greininni „vedurgogn“.
+# Sækir viðvaranir og veðurspá og geymir á greininni „vedurgogn“: á um 15 mínútna fresti og þegar sent er á netið.
+# GitHub getur seinkað tímasettum keyrslum mikið. Vefurinn sækir spána sjálfur ef þessi gögn eru orðin gömul.
 # Til að stöðva: Actions › Veðurgögn › ⋯ › Disable workflow.
 name: Veðurgögn
 on:
   schedule:
     - cron: "4,19,34,49 * * * *"
+  push:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
