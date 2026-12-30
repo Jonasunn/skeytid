@@ -159,7 +159,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .v-heimild a{text-decoration:underline}
 
 /* vidvaranir */
-.vv-yellow{--vv:var(--glod);--vv-t:#17211e}.vv-orange{--vv:#e0651b;--vv-t:#17211e}.vv-red{--vv:#c0211f;--vv-t:#fff}
+.vv-yellow{--vv:#ffd43b;--vv-t:#17211e}.vv-orange{--vv:#f59f00;--vv-t:#17211e}.vv-red{--vv:#c0211f;--vv-t:#fff}
 .vv-bordi{display:block;background:var(--vv);color:var(--vv-t);font-size:15px;padding:10px 0}
 .vv-bordi .rammi{display:block}.vv-bordi b{margin-right:8px}
 .vv-bordi:hover b{text-decoration:underline}
