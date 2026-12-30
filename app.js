@@ -18,7 +18,17 @@
   const saekjaEnsku = () => enska ||= new Promise(lokid => {
     const s = document.createElement("script");
     s.src = `${ROT}enska.js?t=${Math.floor(Date.now() / 3e5)}`;
-    s.onload = lokid;
+    s.onload = async () => {
+      // Nýbirt frétt frá agentinum á þýðinguna í skrá við hliðina á myndinni þar til enska.mjs færir hana í enska.js
+      const bidur = G.frettir.filter(f => !window.ENSKA[f.id] && /^myndir\/agent-[a-z0-9-]+\.jpg$/.test(f.mynd));
+      await Promise.all(bidur.map(f => new Promise(r => {
+        const n = document.createElement("script");
+        n.src = `${ROT}${f.mynd.slice(0, -3)}js?v=${f.utgafa}`;
+        n.onload = n.onerror = r;
+        document.head.append(n);
+      })));
+      lokid();
+    };
     s.onerror = () => { enska = null; lokid(); }; // fréttirnar birtast þá á íslensku
     document.head.append(s);
     setTimeout(lokid, 5000);
