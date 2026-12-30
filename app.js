@@ -193,7 +193,7 @@
   <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><div class="haus-hlid"><button class="mal" type="button" data-mal="${window.MAL}" lang="${T("en", "is")}" aria-label="${T("IS / EN: Switch to English", "IS / EN: Skipta yfir á íslensku")}"><i></i><span>IS</span><span>EN</span></button><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}${T(".", "")} ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></div></header>
   <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>
   <div class="rammi grind">${efst}<main class="adal" id="efni">${efni}</main>${hlid()}</div>
-  <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav></div></footer>`;
+  <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav><a class="fb" href="https://www.facebook.com/profile.php?id=61598477091624" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12z"/></svg>${T("Skeytið á Facebook", "Skeytið on Facebook")}</a></div></footer>`;
 
   rofi(EN);
 

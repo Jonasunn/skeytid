@@ -231,7 +231,9 @@ footer{background:#0c3530;color:#c9dad5;padding:36px 0;font-size:15px}
 footer .rammi{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:baseline;justify-content:space-between}
 footer .nafn{font-size:32px;color:#fff}
 footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
-footer nav a:hover{color:#fff;text-decoration:underline}
+footer nav a:hover,footer .fb:hover{color:#fff;text-decoration:underline}
+footer .fb{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+footer .fb svg{width:20px;height:20px;fill:currentColor}
 
 @media(max-width:1180px){
   .grind{grid-template-columns:minmax(0,1fr)}
