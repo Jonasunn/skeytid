@@ -13,6 +13,8 @@
   const slod = s => /^(https?:\/\/|mailto:)/i.test(s) ? s : /^[a-z][a-z0-9+.-]*:|^\/\//i.test(s) ? "#" : ROT + s;
   // Enska: viðmótið er þýtt hér og í veðurskránum, fréttirnar eru í enska.js (agent/enska.mjs skrifar hana).
   const geymt = { les: () => { try { return localStorage.getItem("skeytid-mal"); } catch { return null; } }, skrifa: m => { try { localStorage.setItem("skeytid-mal", m); } catch { /* lokað */ } } };
+  // síðurnar í en/ opnast á ensku; þær eru til svo ensk fyrirsögn fylgi hlekkjum á samfélagsmiðlum
+  if (B.dataset.mal) geymt.skrifa(B.dataset.mal);
   if (/^(is|en)$/.test(q.get("mal"))) geymt.skrifa(q.get("mal"));
   let enska;
   const saekjaEnsku = () => enska ||= new Promise(lokid => {
@@ -250,6 +252,7 @@
       t.dataset.skiptir = "1";
       t.dataset.mal = en ? "en" : "is";
       geymt.skrifa(t.dataset.mal);
+      if (!en && B.dataset.mal === "en" && location.protocol.startsWith("http")) history.replaceState(null, "", `../frett/${B.dataset.id}.html`);
       await Promise.all([en && saekjaEnsku(), hreyfa(t.querySelector("i"), en)]);
       const y = scrollY, u = new URL(location.href);
       if (u.searchParams.has("mal")) { u.searchParams.delete("mal"); history.replaceState(null, "", u); }
@@ -258,7 +261,7 @@
       document.querySelector(".mal").focus({ preventScroll: true });
     });
   }
-  if (geymt.les() === "en") saekjaEnsku().then(() => teikna(true)); else teikna(false);
+  if ((geymt.les() || B.dataset.mal) === "en") saekjaEnsku().then(() => teikna(true)); else teikna(false);
 
   // Vafrar geyma síður í nokkrar mínútur. Ef nýrri útgáfa er komin er hún sótt og síðan endurhlaðin, einu sinni.
   // Rétt eftir sendingu geta þjónar GitHub enn svarað með gömlum skrám; þá er reynt aftur síðar en án þess að trufla lesturinn.
