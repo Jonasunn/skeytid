@@ -7,7 +7,7 @@
   const q = new URLSearchParams(location.search);
   const STAERDIR = { bordi: [1018, 360], turn: [310, 400], kassi: [300, 250], simi: [1080, 1080] };
   // Símaútgáfur af 1018x360 auglýsingum, eftir auðkenni auglýsingar. Skrárnar eru í auglysingar-simi/ því ritillinn sendir aðeins skrár úr auglysingar/ sem frettir.js vísar í.
-  const SIMI = { "skeytid-bordi": "auglysingar-simi/skeytid-1080x1080.html" };
+  const SIMI = { "skeytid-bordi": "auglysingar-simi/skeytid-1080x1080-b3b22f59.html" };
   const simi = matchMedia("(max-width: 600px)");
   const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const slod = s => /^(https?:\/\/|mailto:)/i.test(s) ? s : /^[a-z][a-z0-9+.-]*:|^\/\//i.test(s) ? "#" : ROT + s;
