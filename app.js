@@ -2,6 +2,8 @@
 (() => {
   const G = window.GOGN || { vefur: { nafn: "Skeytið" }, flokkar: [], auglysingar: [], frettir: [] };
   const B = document.body, ROT = B.dataset.rot || "";
+  // fréttasíðurnar koma úr ritlinum án vefsíðutákns
+  if (!document.querySelector('link[rel="icon"]')) for (const [rel, skra] of [["icon", "favicon.ico"], ["apple-touch-icon", "apple-touch-icon.png"]]) document.head.append(Object.assign(document.createElement("link"), { rel, href: ROT + skra }));
   const q = new URLSearchParams(location.search);
   const STAERDIR = { bordi: [1018, 360], turn: [310, 400], kassi: [300, 250] };
   const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
