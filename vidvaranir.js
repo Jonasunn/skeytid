@@ -68,6 +68,13 @@
   }
 
   const tengill = `${rot}vedur.html#vidvaranir`;
+  // Undir Nýjast þegar hliðardálkurinn er við hliðina á fréttunum. Á mjórri skjá er dálkurinn neðst á síðunni, þá er borðinn efst svo hann sjáist.
+  const breitt = matchMedia("(min-width:1181px)");
+  function stadsetja() {
+    const b = document.querySelector(".vv-bordi"), n = document.querySelector(".hlid .nyjast");
+    if (b) (breitt.matches && n || document.querySelector(".val")).after(b);
+  }
+  breitt.onchange = stadsetja;
   function bordi(v) {
     if (!v.length || reitur) return;
     const litur = v[0].litur, efst = v.filter(x => x.litur === litur), hafnar = efst.filter(x => x.fra <= Date.now()).length;
@@ -100,6 +107,7 @@
     if (s) s = { ...s, v: s.v.filter(x => x.til > Date.now()).sort((a, b) => LITIR[b.litur][0] - LITIR[a.litur][0] || a.fra - b.fra) };
     document.querySelector(".vv-bordi")?.remove();
     if (s) bordi(s.v);
+    stadsetja();
     listi(s);
     if (reitur && location.hash === "#vidvaranir") reitur.scrollIntoView();
   }

@@ -186,7 +186,11 @@
   const drog = window.FORSKODUN, id = B.dataset.id, valinn = B.dataset.flokkur || q.get("f"), leit = (q.get("leit") || "").trim();
   const frett = drog || (id && frettir.find(f => f.id === id));
   let titill = G.vefur.nafn, efst = "", efni;
-  if (id || drog) {
+  if (window.SIDA) { // stök síða með eigin texta, svo sem personuvernd.html
+    const s = window.SIDA[T("is", "en")];
+    titill = `${s.titill} – ${titill}`;
+    efni = `<article class="grein"><header class="haus-greinar"><h1>${e(s.titill)}</h1><p class="inng">${e(s.inngangur)}</p><p class="hofundur">${e(s.dagur)}</p></header><div class="meginmal">${meginmal(s.meginmal)}</div></article>`;
+  } else if (id || drog) {
     if (frett) { titill = `${frett.titill} – ${titill}`; efni = grein(frett); }
     else efni = `<p class="tomt">${T("Þessi frétt er ekki birt.", "This story is not published.")} <a href="${ROT}index.html"><u>${T("Fara á forsíðu", "Go to the front page")}</u></a></p>`;
   } else if (leit) {
@@ -214,7 +218,7 @@
   <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><div class="haus-hlid"><button class="mal" type="button" data-mal="${window.MAL}" lang="${T("en", "is")}" aria-label="${T("IS / EN: Switch to English", "IS / EN: Skipta yfir á íslensku")}"><i></i><span>IS</span><span>EN</span></button><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}${T(".", "")} ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></div></header>
   <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>
   <div class="rammi grind">${efst}<main class="adal" id="efni">${efni}</main>${hlid()}</div>
-  <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav><a class="fb" href="https://www.facebook.com/profile.php?id=61598477091624" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12z"/></svg>${T("Skeytið á Facebook", "Skeytið on Facebook")}</a></div></footer>`;
+  <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav><a class="pv" href="${ROT}personuvernd.html">${T("Persónuvernd", "Privacy")}</a><a class="fb" href="https://www.facebook.com/profile.php?id=61598477091624" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12z"/></svg>${T("Skeytið á Facebook", "Skeytið on Facebook")}</a></div></footer>`;
 
   rofi(EN);
   if (document.getElementById("mestlesid")) mestLesid();
@@ -230,7 +234,7 @@
   };
 
   // greinin sem .github/workflows/vedur.yml heldur við
-  // útgáfa veðurskránna: 9 (hækkaðu töluna þegar aðeins vedur*.js, vidvaranir.js eða kortinu er breytt, svo lesendur fái breytinguna strax)
+  // útgáfa veðurskránna: 10 (hækkaðu töluna þegar aðeins vedur*.js, vidvaranir.js eða kortinu er breytt, svo lesendur fái breytinguna strax)
   window.VEDURGOGN = "https://raw.githubusercontent.com/Jonasunn/skeytid/vedurgogn/";
   document.querySelectorAll("script[data-vedur]").forEach(s => s.remove());
   for (const n of [...(document.getElementById("vedur") ? ["vedur", "vedurkort"] : []), ...(drog ? [] : ["vidvaranir"])]) {
