@@ -1,4 +1,4 @@
-# Sækir viðvaranir og veðurspá og geymir á greininni „vedurgogn“: á um 15 mínútna fresti og þegar sent er á netið.
+# Sækir viðvaranir, veðurspá og færð á vegum og geymir á greininni „vedurgogn“: á um 15 mínútna fresti og þegar sent er á netið.
 # GitHub getur seinkað tímasettum keyrslum mikið. Vefurinn sækir spána sjálfur ef þessi gögn eru orðin gömul.
 # Til að stöðva: Actions › Veðurgögn › ⋯ › Disable workflow.
 name: Veðurgögn
@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir gogn
           if git fetch -q --depth 1 origin vedurgogn; then
-            for f in kort.json vidvaranir.json; do git show "FETCH_HEAD:$f" > "gogn/$f" || rm -f "gogn/$f"; done
+            for f in kort.json vidvaranir.json faerd.json; do git show "FETCH_HEAD:$f" > "gogn/$f" || rm -f "gogn/$f"; done
           fi
           node .github/saekja-vedur.mjs gogn
           # greinin er alltaf ein færsla, svo repóið stækki ekki

@@ -1,4 +1,4 @@
-// Keyrt á GitHub: sækir viðvaranir og spá fyrir Íslandskortið og skrifar í möppuna sem gefin er upp.
+// Keyrt á GitHub: sækir viðvaranir, spá fyrir Íslandskortið og færð á vegum og skrifar í möppuna sem gefin er upp.
 // Vefurinn les útkomuna af greininni „vedurgogn“. Notkun: node saekja-vedur.mjs <mappa með eldri gögnum>
 import fs from "node:fs";
 const MAPPA = process.argv[2] || ".", KLST = 36e5, nu = Date.now();
@@ -64,7 +64,18 @@ async function spa() {
   console.log(`Spá: ${stadir.length} staðir`);
 }
 
-// annað má ekki stöðva hitt; mislukkuð sókn skilur eldri skrá eftir með sínum tíma
-const u = await Promise.allSettled([vidvaranir(), spa()]);
+// Færð frá Vegagerðinni (CC BY 4.0) fyrir visit.html; þjónustan leyfir ekki sókn beint úr vafra
+async function faerd() {
+  const s = await saekja("https://gagnaveita.vegagerdin.is/api/faerd2017_1");
+  if (!s.ok) throw new Error(`Vegagerðin svaraði ${s.status}`);
+  const g = await s.json();
+  if (!Array.isArray(g) || g.length < 300 || !g.every(x => x.IdButur && x.AstandYfirbord)) throw new Error("Vegagerðin: óvænt snið");
+  // [heiti, ástand, viðbót, enska]
+  skrifa("faerd.json", { sott: nu, kaflar: Object.fromEntries(g.map(x => [x.IdButur, [x.FulltNafnButs, x.AstandYfirbord, x.AstandVidbotaruppl, x.AstandLysingEn]])) });
+  console.log(`Færð: ${g.length} vegkaflar`);
+}
+
+// eitt má ekki stöðva annað; mislukkuð sókn skilur eldri skrá eftir með sínum tíma
+const u = await Promise.allSettled([vidvaranir(), spa(), faerd()]);
 for (const x of u) if (x.status === "rejected") console.log(`::warning::${x.reason.message}`);
 if (u.every(x => x.status === "rejected")) process.exit(1);
