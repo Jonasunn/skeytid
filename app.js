@@ -39,10 +39,10 @@
   const stimpill = f => { let h = 0x811c9dc5; for (const c of `${f.titill}\n${f.inngangur}\n${f.meginmal}`) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0; return h.toString(16); };
   const FLOKKAR_EN = { innlent: "Iceland", althingi: "Parliament", erlent: "World", vidskipti: "Business", taekni: "Technology", ithrottir: "Sport", menning: "Culture", vedur: "Weather" };
 
-  // Mest lesið: greinin sem .github/workflows/lestur.yml heldur við. Þar eru aðeins auðkenni fréttanna í réttri röð.
+  // Mest lesið: greinin sem .github/workflows/lestur.yml heldur við. Þar eru aðeins auðkenni fréttanna í réttri röð. Listi frá gærdeginum er ekki sýndur.
   let lestur;
   const saekjaLestur = () => lestur ||= fetch("https://raw.githubusercontent.com/Jonasunn/skeytid/lestrargogn/mest-lesid.json", { signal: AbortSignal.timeout(8000) })
-    .then(r => r.ok ? r.json() : null).then(x => x && Date.now() - x.sott < 2 * 864e5 ? x.v : []).catch(() => []);
+    .then(r => r.ok ? r.json() : null).then(x => x && Math.floor(x.sott / 864e5) === Math.floor(Date.now() / 864e5) ? x.v : []).catch(() => []);
 
   function teikna(EN) {
   const T = (is, en) => EN ? en : is;
