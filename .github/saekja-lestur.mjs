@@ -4,7 +4,7 @@ import fs from "node:fs";
 const LYKILL = (process.env.CLOUDFLARE_LYKILL || "").trim(), API = process.env.LESTUR_API || "https://api.cloudflare.com/client/v4/graphql";
 // auðkenni, ekki leyndarmál (sömu og í vidbot/src/umferd.rs)
 const REIKNINGUR = "9eeb06fb2ecb7e41ba80dacdb1aaf5a6", VEFUR = "e46de0ae0db44a95ad5a14be46d49da4";
-const KLST = 36e5, MINNST = 2, MEST = 12;
+const KLST = 36e5, MINNST = 1, MEST = 12;
 // vandi er skráður sem viðvörun en fellir ekki keyrsluna, annars sendir GitHub tölvupóst í hvert sinn
 const haetta = t => { console.log(`::warning::${t}`); process.exit(0); };
 if (!LYKILL) haetta("Leyndarmálið CLOUDFLARE_LYKILL vantar. Mest lesið er ekki sótt.");
