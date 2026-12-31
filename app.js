@@ -291,4 +291,12 @@
     if (tilraun < 3) setTimeout(uppfaera, 45000, tilraun + 1);
   }
   if (G.utgafa && !window.FORSKODUN && location.protocol.startsWith("http")) uppfaera(0);
+
+  // Heimsóknir eru taldar með Cloudflare Web Analytics, án vafrakaka. Lykillinn er opinber. Aðeins er talið á vefnum sjálfum, ekki í forskoðun eða á eigin tölvu.
+  const TALNING = "b97d7f925da644c6899d50524bd6c1ae";
+  if (TALNING && !window.FORSKODUN && /(^|\.)skeytid\.is$/.test(location.hostname)) {
+    const s = Object.assign(document.createElement("script"), { type: "module", src: "https://static.cloudflareinsights.com/beacon.min.js" });
+    s.dataset.cfBeacon = JSON.stringify({ token: TALNING, spa: false });
+    document.body.append(s);
+  }
 })();
