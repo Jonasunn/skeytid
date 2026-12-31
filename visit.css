@@ -1,0 +1,52 @@
+.visit{display:grid;gap:36px;--litur:#12463f}
+.visit>header h1{font-size:clamp(32px,5vw,46px);color:var(--fura)}
+.visit>header p{margin-top:10px;max-width:62ch;font-size:18px;color:#3c4945}
+.visit h2{font-size:27px;color:var(--fura)}
+.visit h3{font-size:20px}
+.vi-hopp{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.vi-hopp a{padding:10px 14px;border-radius:22px;background:#fff;border:1px solid var(--lina);font-weight:600;font-size:15px}
+.vi-hopp a:hover{border-color:var(--fura)}
+.vi-hopp .neyd{background:#a3221b;border-color:#a3221b;color:#fff}
+.visit section{border-top:3px solid var(--fura);padding-top:14px;display:grid;gap:14px;scroll-margin-top:60px;min-width:0}
+.vi-heimild{font-size:13px;color:var(--dauft)}
+.vi-heimild a,.vi-kort p a,.vi-ovist a{text-decoration:underline;text-underline-offset:2px}
+.vi-ovist{padding:12px 14px;background:#fff6e2;border-left:4px solid var(--glod)}
+/* færð: liturinn endurtekur textann, hann segir aldrei neitt einn og sér */
+.vi-leidir{list-style:none;margin:0;padding:0;display:grid;gap:1px;background:var(--lina);border:1px solid var(--lina)}
+.vi-leidir>li{background:#fff}
+.vi-leidir summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.vi-leidir summary::-webkit-details-marker{display:none}
+.vi-leidir summary b{font-size:16px}
+.vi-leidir summary small{grid-column:1/-1;font-size:14px;color:var(--dauft)}
+.vi-leidir summary small::after{content:"Show sections";margin-left:.4em;text-decoration:underline;color:var(--fura)}
+.vi-leidir details[open] summary small::after{content:"Hide sections"}
+.vi-leidir ul{margin:0;padding:4px 14px 14px;list-style:none;font-size:14px}
+.vi-leidir ul li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-top:1px solid var(--lina)}
+.vi-leidir ul li span:last-child{text-align:right}
+.st{padding:4px 10px;border-radius:4px;font-size:14px;font-weight:700;white-space:nowrap}
+.st0{background:#d9efdf;color:#12502a}.st1{background:#fdeec2;color:#5e4300}.st2{background:#cfe3fa;color:#0d3b6b}.st3{background:#f9d3a8;color:#6a3200}.st4{background:#a3221b;color:#fff}.stx{background:#e2e8e5;color:#3c4945}
+.vi-vedur{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.vi-vedur li{background:#fff;border:1px solid var(--lina);padding:12px 14px;display:grid;grid-template-columns:1fr auto;align-items:center}
+.vi-vedur strong{grid-column:1/-1;font-size:15px}
+.vi-vedur b{font:700 30px/1.1 var(--serif);font-variant-numeric:lining-nums}
+.vi-vedur small{grid-column:1/-1;font-size:13.5px;color:#3c4945}
+.vi-hvasst{font-weight:700;color:#a3221b}
+.vi-kortin{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.vi-kort{background:#fff;border:1px solid var(--lina);padding:16px 18px;display:grid;gap:8px;align-content:start}
+.vi-kort p{font-size:15.5px}
+.vi-kort .vi-heimild{margin-top:auto;font-size:13px}
+@media(max-width:760px){.visit{gap:28px}.visit section{scroll-margin-top:104px}.vi-vedur{grid-template-columns:1fr 1fr}.vi-leidir summary{grid-template-columns:1fr;justify-items:start}}
+/* vegakort: strikalína og breidd fylgja litnum, svo hann segir aldrei neitt einn og sér */
+.vi-vegakort{margin:0;display:grid;gap:10px}
+.vi-vegakort>svg{width:100%;background:#fff;border:1px solid var(--lina)}
+.vi-land{fill:#e6ebe8}
+.vg{fill:none;stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round}
+.vg.adal{stroke-width:3.2}
+.vg0{stroke:#2f9e63}.vg1{stroke:#d69a00}.vg2{stroke:#1f4fc0}.vg3{stroke:#c44a00;stroke-dasharray:6 3}.vg4{stroke:#8a0f2e;stroke-dasharray:3 2.5;stroke-linecap:butt}.vgx{stroke:#9aa6a1}
+.vi-vegakort circle{fill:#fff;stroke:#17211e;stroke-width:1.5}
+.vi-vegakort text{font:600 14px var(--sans,system-ui),sans-serif;fill:#17211e;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
+.vi-vegakort figcaption{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.vi-vegakort figcaption span{display:inline-flex;align-items:center;gap:7px}
+.vi-vegakort figcaption svg{width:28px;height:8px}
+@media(max-width:760px){.vi-vegakort text{font-size:21px}.vi-vegakort circle{r:5}.vi-vegakort>svg .vg{stroke-width:1.4}.vi-vegakort>svg .adal{stroke-width:4.5}}
+#vi-faerd{display:grid;gap:14px;min-width:0}

@@ -213,7 +213,8 @@
   }
 
   const d = new Date(), nu = valinn || (frett && frett.flokkur);
-  const tenglar = flokkar.map(f => `<a href="${ROT}${e(f.id)}.html"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
+  // visit.html er aðeins á ensku, svo hlekkurinn er aðeins í ensku útgáfunni
+  const tenglar = T("", `<a href="${ROT}visit.html"${B.dataset.sida === "visit" ? ' aria-current="true"' : ""}>Visiting Iceland</a>`) + flokkar.map(f => `<a href="${ROT}${e(f.id)}.html"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
   document.getElementById("vefur").innerHTML = `<a class="sleppa" href="#efni">${T("Beint í efnið", "Skip to content")}</a>${drog ? '<div class="drog">Forskoðun. Þessi síða er ekki á vefnum.</div>' : ""}
   <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><div class="haus-hlid"><button class="mal" type="button" data-mal="${window.MAL}" lang="${T("en", "is")}" aria-label="${T("IS / EN: Switch to English", "IS / EN: Skipta yfir á íslensku")}"><i></i><span>IS</span><span>EN</span></button><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}${T(".", "")} ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></div></header>
   <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>
