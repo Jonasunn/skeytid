@@ -39,6 +39,11 @@
   const stimpill = f => { let h = 0x811c9dc5; for (const c of `${f.titill}\n${f.inngangur}\n${f.meginmal}`) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0; return h.toString(16); };
   const FLOKKAR_EN = { innlent: "Iceland", althingi: "Parliament", erlent: "World", vidskipti: "Business", taekni: "Technology", ithrottir: "Sport", menning: "Culture", vedur: "Weather" };
 
+  // Mest lesið: greinin sem .github/workflows/lestur.yml heldur við. Þar eru aðeins auðkenni fréttanna í réttri röð.
+  let lestur;
+  const saekjaLestur = () => lestur ||= fetch("https://raw.githubusercontent.com/Jonasunn/skeytid/lestrargogn/mest-lesid.json", { signal: AbortSignal.timeout(8000) })
+    .then(r => r.ok ? r.json() : null).then(x => x && Date.now() - x.sott < 2 * 864e5 ? x.v : []).catch(() => []);
+
   function teikna(EN) {
   const T = (is, en) => EN ? en : is;
   window.MAL = T("is", "en");
@@ -100,6 +105,14 @@
     return `<small>${AUGL}</small>${a && a.slod ? `<a ${st} href="${e(slod(a.slod))}"${/^mailto:/i.test(a.slod) ? "" : ' target="_blank"'} rel="sponsored noopener">${inn}</a>` : `<span ${st}>${inn}</span>`}`;
   }
 
+  // Birtist aðeins ef minnst fjórar fréttir eru á listanum
+  async function mestLesid() {
+    const v = (await saekjaLestur()).map(id => frettir.find(f => f.id === id)).filter(Boolean).slice(0, 4), s = document.getElementById("mestlesid");
+    if (!s || v.length < 4 || window.MAL !== T("is", "en")) return;
+    s.innerHTML = `<h2>${T("Mest lesið", "Most read")}</h2><ol>${v.map(f => `<li>${spjald(f)}</li>`).join("")}</ol>`;
+    s.hidden = false;
+  }
+
   const nyjast = () => `<section class="nyjast"><h2>${T("Nýjast", "Latest")}</h2><ol>${frettir.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
   // ein 310x400 og ein 300x250 á hverri síðu, undir Nýjast. 1018x360 er tvisvar á forsíðu en einu sinni á undirsíðum
   const hlid = () => `<div class="hlid">${nyjast()}${augl("turn")}<div class="fylgir">${augl("kassi")}</div></div>`;
@@ -116,7 +129,7 @@
       const v = [...allar.filter(f => !synd.has(f)), ...allar.filter(f => synd.has(f))].slice(0, 4);
       return v.length < 2 ? "" : `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${e(fl.nafn)}</h2><a href="${ROT}${e(fl.id)}.html">${T("Allar fréttir í flokknum", "All stories")}</a></header><div class="innan">${spjald(v[0], { p: 1 })}<div class="linur">${v.slice(1).map(f => spjald(f)).join("")}</div></div></section>`;
     }).filter(Boolean);
-    deildir.splice(1, 0, augl("bordi"));
+    deildir.splice(1, 0, `<section class="mestlesid" id="mestlesid" hidden></section>`, augl("bordi"));
     efst = augl("bordi"); // borðinn er ofan við báða dálka svo Nýjast byrji í sömu línu og aðalfréttin
     return spjald(adal, { k: "opna", h: "h2", p: 1 }) + `<div class="tvaer">${valdar.map(f => spjald(f, { p: 1 })).join("")}</div>` +
       `<div class="thrjar">${naestu.map(f => spjald(f)).join("")}</div>` + deildir.join("");
@@ -204,6 +217,7 @@
   <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav><a class="fb" href="https://www.facebook.com/profile.php?id=61598477091624" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12z"/></svg>${T("Skeytið á Facebook", "Skeytið on Facebook")}</a></div></footer>`;
 
   rofi(EN);
+  if (document.getElementById("mestlesid")) mestLesid();
 
   // HTML-auglýsingar eru í fastri stærð og minnka með plássinu á litlum skjám
   const maela = new ResizeObserver(v => { for (const x of v) x.target.style.setProperty("--k", x.contentRect.width / x.target.firstElementChild.width); });

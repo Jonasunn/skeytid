@@ -90,6 +90,17 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .linur .frett a{grid-template-columns:128px 1fr;gap:14px;align-items:start}
 .linur h3{font-size:18px}
 
+/* mest lesið: röðin er stór tala við fyrirsögnina */
+.mestlesid{border-top:3px solid var(--glod);padding-top:14px}
+.mestlesid h2{font-size:27px;margin-bottom:18px}
+.mestlesid ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;counter-reset:saeti}
+.mestlesid li{counter-increment:saeti;min-width:0}
+.mestlesid .frett a{grid-template-columns:auto minmax(0,1fr);gap:12px}
+.mestlesid .mynd{grid-column:1/-1}
+.mestlesid .frett a::before{content:counter(saeti);grid-row:2;min-width:.62em;font:700 46px/.8 var(--serif);font-variant-numeric:lining-nums;color:var(--fura);padding-top:4px}
+.mestlesid h3{font-size:18px}
+.mestlesid time{display:none}
+
 /* nyjast */
 .nyjast{background:var(--flotur);padding:18px 18px 8px}
 .nyjast h2{font-size:22px;margin-bottom:8px}
@@ -252,6 +263,10 @@ footer .fb svg{width:20px;height:20px;fill:currentColor}
   .opna .texti{padding:18px}
   .thrjar{grid-template-columns:1fr 1fr;gap:22px 16px}
   .thrjar h3{font-size:18px}.thrjar p{display:none}
+  .mestlesid ol{grid-template-columns:minmax(0,1fr);gap:0}
+  .mestlesid li{border-top:1px solid var(--lina);padding:14px 0}.mestlesid li:first-child{border:0;padding-top:0}
+  .mestlesid .frett a{grid-template-columns:auto minmax(0,1fr) 112px}
+  .mestlesid .frett a::before{grid-row:1}.mestlesid .mynd{grid-area:1/3}.mestlesid .texti{grid-area:1/2}
   .grein{margin-inline:-14px}
   .hlid{grid-template-columns:minmax(0,1fr)}
   #vedur{grid-template-columns:minmax(0,1fr)}
