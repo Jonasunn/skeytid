@@ -16,6 +16,14 @@
   // síðurnar í en/ opnast á ensku; þær eru til svo ensk fyrirsögn fylgi hlekkjum á samfélagsmiðlum
   if (B.dataset.mal) geymt.skrifa(B.dataset.mal);
   if (/^(is|en)$/.test(q.get("mal"))) geymt.skrifa(q.get("mal"));
+  // ?telja=nei sleppir þessum vafra úr umferðartölunum, ?telja=ja telur hann aftur
+  const telja = q.get("telja"), TELJA = "skeytid-ekki-telja";
+  let talinn = true;
+  try {
+    if (telja === "nei") localStorage.setItem(TELJA, "1");
+    if (telja === "ja") localStorage.removeItem(TELJA);
+    talinn = !localStorage.getItem(TELJA);
+  } catch { /* lokað */ }
   let enska;
   const saekjaEnsku = () => enska ||= new Promise(lokid => {
     const s = document.createElement("script");
@@ -217,7 +225,7 @@
   const d = new Date(), nu = valinn || (frett && frett.flokkur);
   // visit.html er aðeins á ensku, svo hlekkurinn er aðeins í ensku útgáfunni
   const tenglar = T("", `<a href="${ROT}visit.html"${B.dataset.sida === "visit" ? ' aria-current="true"' : ""}>Visiting Iceland</a>`) + flokkar.map(f => `<a href="${ROT}${e(f.id)}.html"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
-  document.getElementById("vefur").innerHTML = `<a class="sleppa" href="#efni">${T("Beint í efnið", "Skip to content")}</a>${drog ? '<div class="drog">Forskoðun. Þessi síða er ekki á vefnum.</div>' : ""}
+  document.getElementById("vefur").innerHTML = `<a class="sleppa" href="#efni">${T("Beint í efnið", "Skip to content")}</a>${drog ? '<div class="drog">Forskoðun. Þessi síða er ekki á vefnum.</div>' : ""}${/^(ja|nei)$/.test(telja) ? `<div class="drog" role="status">Þessi vafri er ${talinn ? "" : "ekki "}talinn með í umferðartölum Skeytisins.</div>` : ""}
   <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><div class="haus-hlid"><button class="mal" type="button" data-mal="${window.MAL}" lang="${T("en", "is")}" aria-label="${T("IS / EN: Switch to English", "IS / EN: Skipta yfir á íslensku")}"><i></i><span>IS</span><span>EN</span></button><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}${T(".", "")} ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></div></header>
   <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>
   <div class="rammi grind">${efst}<main class="adal" id="efni">${efni}</main>${hlid()}</div>
@@ -315,7 +323,7 @@
 
   // Heimsóknir eru taldar með Cloudflare Web Analytics, án vafrakaka. Lykillinn er opinber. Aðeins er talið á vefnum sjálfum, ekki í forskoðun eða á eigin tölvu.
   const TALNING = "b97d7f925da644c6899d50524bd6c1ae";
-  if (TALNING && !window.FORSKODUN && /(^|\.)skeytid\.is$/.test(location.hostname)) {
+  if (TALNING && talinn && !window.FORSKODUN && /(^|\.)skeytid\.is$/.test(location.hostname)) {
     const s = Object.assign(document.createElement("script"), { type: "module", src: "https://static.cloudflareinsights.com/beacon.min.js" });
     s.dataset.cfBeacon = JSON.stringify({ token: TALNING, spa: false });
     document.body.append(s);
