@@ -138,7 +138,7 @@
     const synd = new Set([adal, ...valdar, ...naestu]);
     const deildir = flokkar.map(fl => {
       const allar = frettir.filter(f => f.flokkur === fl.id);
-      const v = [...allar.filter(f => !synd.has(f)), ...allar.filter(f => synd.has(f))].slice(0, 4);
+      const v = [...allar.filter(f => !synd.has(f)), ...allar.filter(f => synd.has(f))].slice(0, 5);
       return v.length < 2 ? "" : `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${e(fl.nafn)}</h2><a href="${ROT}${e(fl.id)}.html">${T("Allar fréttir í flokknum", "All stories")}</a></header><div class="innan">${spjald(v[0], { p: 1 })}<div class="linur">${v.slice(1).map(f => spjald(f)).join("")}</div></div></section>`;
     }).filter(Boolean);
     deildir.splice(1, 0, `<section class="mestlesid" id="mestlesid" hidden></section>`, augl("bordi"));
