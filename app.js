@@ -80,12 +80,14 @@
     }
     return `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#eef2ea" d="M0 0h800v450H0z"/><circle cx="${(120 + r() * 560).toFixed()}" cy="${(80 + r() * 70).toFixed()}" r="${(28 + r() * 34).toFixed()}" fill="#e8a33d"/>${lag}</svg>`;
   }
-  const mynd = f => `<span class="mynd">${f.mynd ? `<img src="${e(slod(f.mynd))}" alt="${e(f.myndatexti)}" loading="lazy">` : landslag(f)}</span>`;
+  // Myndband fréttar er í myndalistanum sem kyrrmyndin …-mp4.jpg, með ….mp4 við hliðina. Það spilast aðeins í aðalfréttinni á forsíðunni, annars staðar sést forsíðumyndin.
+  const erMyndband = m => /-mp4\.jpg$/.test(m.skra);
+  const mynd = (f, mb) => `<span class="mynd">${mb ? `<video src="${e(slod(mb.skra.replace(/jpg$/, "mp4")))}" poster="${e(slod(mb.skra))}" muted loop playsinline autoplay aria-label="${e(mb.texti)}"></video>` : f.mynd ? `<img src="${e(slod(f.mynd))}" alt="${e(f.myndatexti)}" loading="lazy">` : landslag(f)}</span>`;
   // Myndir fréttar; eldri fréttir eru aðeins með eina.
   const myndir = f => f.myndir && f.myndir.length ? f.myndir : f.mynd ? [{ skra: f.mynd, texti: f.myndatexti }] : [];
   const til = f => `${ROT}frett/${e(f.id)}.html`;
   const merki = f => `<span class="fl">${e(flokkur(f.flokkur).nafn)}<time datetime="${e(f.dags)}">${stutt(f.dags)}</time>${f.othydd ? `<small class="othydd">In Icelandic</small>` : ""}</span>`;
-  const spjald = (f, o = {}) => f ? `<article class="frett ${o.k || ""}"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(flokkur(f.flokkur).litur)}"><a href="${til(f)}">${mynd(f)}<div class="texti" style="display:grid;gap:7px">${merki(f)}<${o.h || "h3"}>${e(f.titill)}</${o.h || "h3"}>${o.p ? `<p>${e(f.inngangur)}</p>` : ""}</div></a></article>` : "";
+  const spjald = (f, o = {}) => f ? `<article class="frett ${o.k || ""}"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(flokkur(f.flokkur).litur)}"><a href="${til(f)}">${mynd(f, o.mb)}<div class="texti" style="display:grid;gap:7px">${merki(f)}<${o.h || "h3"}>${e(f.titill)}</${o.h || "h3"}>${o.p ? `<p>${e(f.inngangur)}</p>` : ""}</div></a>${o.mb ? `<button class="spila" type="button" aria-label="${T("Stöðva eða spila myndband", "Pause or play video")}"></button>` : ""}</article>` : "";
 
   // Auglýsingar: virkar auglýsingar í sömu stærð skiptast á milli plássa.
   const teljari = {}, AUGL = T("Auglýsing", "Advertisement");
@@ -131,7 +133,7 @@
     }).filter(Boolean);
     deildir.splice(1, 0, `<section class="mestlesid" id="mestlesid" hidden></section>`, augl("bordi"));
     efst = augl("bordi"); // borðinn er ofan við báða dálka svo Nýjast byrji í sömu línu og aðalfréttin
-    return spjald(adal, { k: "opna", h: "h2", p: 1 }) + `<div class="tvaer">${valdar.map(f => spjald(f, { p: 1 })).join("")}</div>` +
+    return spjald(adal, { k: "opna", h: "h2", p: 1, mb: !kyrrt && myndir(adal).find(erMyndband) }) + `<div class="tvaer">${valdar.map(f => spjald(f, { p: 1 })).join("")}</div>` +
       `<div class="thrjar">${naestu.map(f => spjald(f)).join("")}</div>` + deildir.join("");
   }
 
@@ -176,7 +178,7 @@
 
   function grein(f) {
     // myndir sem eru hvorki efst né inni í textanum koma saman neðst
-    const adrar = myndir(f).filter(m => m.skra !== f.mynd && !String(f.meginmal).includes(`](${m.skra})`));
+    const adrar = myndir(f).filter(m => m.skra !== f.mynd && !erMyndband(m) && !String(f.meginmal).includes(`](${m.skra})`));
     const tengt = frettir.filter(x => x.id !== f.id && x.flokkur === f.flokkur).slice(0, 3), fl = flokkur(f.flokkur);
     return `<article class="grein"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(fl.litur)}">${f.othydd ? `<p class="othydd" lang="en">This story has not been translated yet and is shown in Icelandic.</p>` : ""}<header class="haus-greinar"><a class="fl" href="${ROT}${e(fl.id)}.html">${e(fl.nafn)}</a><h1>${e(f.titill)}</h1><p class="inng">${e(f.inngangur)}</p><p class="hofundur">${f.hofundur ? `<b>${e(f.hofundur)}</b> ` : ""}${langt(f.dags)}</p></header>` +
       `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal)}</div>${adrar.length ? `<div class="myndasafn">${adrar.map(m => `<figure><img src="${e(slod(m.skra))}" alt="${e(m.texti)}" loading="lazy">${m.texti ? `<figcaption>${e(m.texti)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}</article>${augl("bordi")}` +
@@ -220,6 +222,13 @@
   <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>
   <div class="rammi grind">${efst}<main class="adal" id="efni">${efni}</main>${hlid()}</div>
   <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav><a class="pv" href="${ROT}personuvernd.html">${T("Persónuvernd", "Privacy")}</a><a class="fb" href="https://www.facebook.com/profile.php?id=61598477091624" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12z"/></svg>${T("Skeytið á Facebook", "Skeytið on Facebook")}</a></div></footer>`;
+
+  const spila = document.querySelector(".spila");
+  if (spila) {
+    const v = spila.parentElement.querySelector("video");
+    v.onplay = v.onpause = () => spila.classList.toggle("stopp", v.paused);
+    spila.onclick = () => v.paused ? v.play() : v.pause();
+  }
 
   rofi(EN);
   if (document.getElementById("mestlesid")) mestLesid();
