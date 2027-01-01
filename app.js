@@ -45,7 +45,7 @@
   });
   // sama fall er í agent/enska.mjs; þýðing á eldri útgáfu fréttar er ekki sýnd
   const stimpill = f => { let h = 0x811c9dc5; for (const c of `${f.titill}\n${f.inngangur}\n${f.meginmal}`) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0; return h.toString(16); };
-  const FLOKKAR_EN = { innlent: "Iceland", althingi: "Parliament", erlent: "World", vidskipti: "Business", taekni: "Technology", ithrottir: "Sport", menning: "Culture", vedur: "Weather" };
+  const FLOKKAR_EN = { innlent: "Iceland", althingi: "Parliament", erlent: "World", vidskipti: "Business", taekni: "Technology", ithrottir: "Sport", menning: "Culture", matur: "Food", vedur: "Weather" };
 
   // Mest lesið: greinin sem .github/workflows/lestur.yml heldur við. Þar eru aðeins auðkenni fréttanna í réttri röð. Listi frá gærdeginum er ekki sýndur.
   let lestur;
@@ -64,6 +64,8 @@
   };
   const nuna = Date.now();
   const frettir = G.frettir.filter(f => new Date(f.dags) <= nuna).sort((a, b) => b.dags.localeCompare(a.dags)).map(thydd);
+  // uppskriftir ýta ekki fréttum niður: þær eru aðeins í Nýjast og efst á forsíðunni ef ritstjórinn merkir þær Áberandi eða Aðalfrétt
+  const nyjar = frettir.filter(f => f.flokkur !== "matur" || f.forsida);
   const flokkar = G.flokkar.map(f => ({ ...f, nafn: T(f.nafn, FLOKKAR_EN[f.id] || f.nafn) }));
   const flokkur = id => flokkar.find(f => f.id === id) || { id: "", nafn: T("Fréttir", "News"), litur: "#12463f" };
 
@@ -123,14 +125,14 @@
     s.hidden = false;
   }
 
-  const nyjast = () => `<section class="nyjast"><h2>${T("Nýjast", "Latest")}</h2><ol>${frettir.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
+  const nyjast = () => `<section class="nyjast"><h2>${T("Nýjast", "Latest")}</h2><ol>${nyjar.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
   // ein 310x400 og ein 300x250 á hverri síðu, undir Nýjast. 1018x360 er tvisvar á forsíðu en einu sinni á undirsíðum
   const hlid = () => `<div class="hlid">${nyjast()}${augl("turn")}<div class="fylgir">${augl("kassi")}</div></div>`;
 
   function forsida() {
-    const adal = frettir.find(f => f.forsida === "adal") || frettir[0];
+    const adal = nyjar.find(f => f.forsida === "adal") || nyjar[0];
     if (!adal) return `<p class="tomt">${T("Engar fréttir hafa verið birtar enn. Skrifaðu þá fyrstu í ReelNotes.", "No stories have been published yet.")}</p>`;
-    const rest = frettir.filter(f => f !== adal);
+    const rest = nyjar.filter(f => f !== adal);
     const valdar = [...rest.filter(f => f.forsida === "valin"), ...rest.filter(f => f.forsida !== "valin")].slice(0, 2);
     const naestu = rest.filter(f => !valdar.includes(f)).slice(0, 6);
     const synd = new Set([adal, ...valdar, ...naestu]);
@@ -171,7 +173,8 @@
   }
 
   // Létt snið í meginmáli: ## millifyrirsögn, > tilvitnun, **feitletrað**, [texti](slóð), ![texti](mynd)
-  function meginmal(t) {
+  // listar: línur sem byrja á "- " eða "1. " verða að lista (uppskriftir)
+  function meginmal(t, listar) {
     const lina = s => e(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, a, b) => `<a href="${slod(b)}">${a}</a>`).replace(/\n/g, "<br>");
     const v = String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).map(s => {
       const m = s.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
@@ -179,6 +182,7 @@
       if (/^::: atkvæði \d+\n[\s\S]*\n:::$/.test(s)) return atkvaedi(s);
       if (s.startsWith("## ")) return `<h2>${lina(s.slice(3))}</h2>`;
       if (s.startsWith("> ")) return `<blockquote>${lina(s.slice(2).replace(/\n> ?/g, "\n"))}</blockquote>`;
+      for (const [n, r] of listar ? [["ul", /^- /], ["ol", /^\d+\. /]] : []) if (s.split("\n").every(l => r.test(l))) return `<${n}>${s.split("\n").map(l => `<li>${lina(l.replace(r, ""))}</li>`).join("")}</${n}>`;
       return `<p>${lina(s)}</p>`;
     });
     return v.join("");
@@ -189,7 +193,7 @@
     const adrar = myndir(f).filter(m => m.skra !== f.mynd && !erMyndband(m) && !String(f.meginmal).includes(`](${m.skra})`));
     const tengt = frettir.filter(x => x.id !== f.id && x.flokkur === f.flokkur).slice(0, 3), fl = flokkur(f.flokkur);
     return `<article class="grein"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(fl.litur)}">${f.othydd ? `<p class="othydd" lang="en">This story has not been translated yet and is shown in Icelandic.</p>` : ""}<header class="haus-greinar"><a class="fl" href="${ROT}${e(fl.id)}.html">${e(fl.nafn)}</a><h1>${e(f.titill)}</h1><p class="inng">${e(f.inngangur)}</p><p class="hofundur">${f.hofundur ? `<b>${e(f.hofundur)}</b> ` : ""}${langt(f.dags)}</p></header>` +
-      `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal)}</div>${adrar.length ? `<div class="myndasafn">${adrar.map(m => `<figure><img src="${e(slod(m.skra))}" alt="${e(m.texti)}" loading="lazy">${m.texti ? `<figcaption>${e(m.texti)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}</article>${augl("bordi")}` +
+      `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal, f.flokkur === "matur")}</div>${adrar.length ? `<div class="myndasafn">${adrar.map(m => `<figure><img src="${e(slod(m.skra))}" alt="${e(m.texti)}" loading="lazy">${m.texti ? `<figcaption>${e(m.texti)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}</article>${augl("bordi")}` +
       (tengt.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${T("Meira úr flokknum", "More in")} ${e(fl.nafn)}</h2></header><div class="thrjar">${tengt.map(x => spjald(x)).join("")}</div></section>` : "");
   }
 
@@ -224,7 +228,7 @@
 
   const d = new Date(), nu = valinn || (frett && frett.flokkur);
   // visit.html er aðeins á ensku, svo hlekkurinn er aðeins í ensku útgáfunni
-  const tenglar = T("", `<a href="${ROT}visit.html"${B.dataset.sida === "visit" ? ' aria-current="true"' : ""}>Visiting Iceland</a>`) + flokkar.map(f => `<a href="${ROT}${e(f.id)}.html"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
+  const tenglar = T("", `<a href="${ROT}visit.html"${B.dataset.sida === "visit" ? ' aria-current="true"' : ""}>Visiting Iceland</a>`) + flokkar.filter(f => f.id !== "matur" || nu === "matur" || frettir.some(x => x.flokkur === "matur")).map(f => `<a href="${ROT}${e(f.id)}.html"${nu === f.id ? ' aria-current="true"' : ""}>${e(f.nafn)}</a>`).join("");
   document.getElementById("vefur").innerHTML = `<a class="sleppa" href="#efni">${T("Beint í efnið", "Skip to content")}</a>${drog ? '<div class="drog">Forskoðun. Þessi síða er ekki á vefnum.</div>' : ""}${/^(ja|nei)$/.test(telja) ? `<div class="drog" role="status">Þessi vafri er ${talinn ? "" : "ekki "}talinn með í umferðartölum Skeytisins.</div>` : ""}
   <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><div class="haus-hlid"><button class="mal" type="button" data-mal="${window.MAL}" lang="${T("en", "is")}" aria-label="${T("IS / EN: Switch to English", "IS / EN: Skipta yfir á íslensku")}"><i></i><span>IS</span><span>EN</span></button><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}${T(".", "")} ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></div></header>
   <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>

@@ -121,6 +121,8 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .meginmal{max-width:680px;margin:30px auto 0;font-size:18px;line-height:1.65}
 .meginmal>*+*{margin-top:1.1em}
 .meginmal h2{font-size:27px;margin-top:1.5em}
+.meginmal>ul,.meginmal>ol{margin-bottom:0;padding-left:1.4em}
+.meginmal>ul>li+li,.meginmal>ol>li+li{margin-top:.45em}
 .meginmal a{color:var(--fura);text-decoration:underline;text-underline-offset:3px}
 .meginmal blockquote{margin-inline:0;padding:4px 0 4px 22px;border-left:4px solid var(--glod);font:italic 23px/1.4 var(--serif)}
 /* atkvæðagreiðsla á Alþingi: hver kaus hvað */
