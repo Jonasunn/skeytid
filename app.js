@@ -64,7 +64,7 @@
   };
   const nuna = Date.now();
   const frettir = G.frettir.filter(f => new Date(f.dags) <= nuna).sort((a, b) => b.dags.localeCompare(a.dags)).map(thydd);
-  // uppskriftir ýta ekki fréttum niður: þær eru aðeins í Nýjast og efst á forsíðunni ef ritstjórinn merkir þær Áberandi eða Aðalfrétt
+  // uppskriftir ýta ekki fréttum niður: þær eru aldrei í Nýjast og aðeins efst á forsíðunni ef ritstjórinn merkir þær Áberandi eða Aðalfrétt
   const nyjar = frettir.filter(f => f.flokkur !== "matur" || f.forsida);
   const flokkar = G.flokkar.map(f => ({ ...f, nafn: T(f.nafn, FLOKKAR_EN[f.id] || f.nafn) }));
   const flokkur = id => flokkar.find(f => f.id === id) || { id: "", nafn: T("Fréttir", "News"), litur: "#12463f" };
@@ -125,7 +125,7 @@
     s.hidden = false;
   }
 
-  const nyjast = () => `<section class="nyjast"><h2>${T("Nýjast", "Latest")}</h2><ol>${nyjar.slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
+  const nyjast = () => `<section class="nyjast"><h2>${T("Nýjast", "Latest")}</h2><ol>${nyjar.filter(f => f.flokkur !== "matur").slice(0, 9).map(f => `<li><a href="${til(f)}"><time datetime="${e(f.dags)}">${stutt(f.dags)}</time><span>${e(f.titill)}</span></a></li>`).join("")}</ol></section>`;
   // ein 310x400 og ein 300x250 á hverri síðu, undir Nýjast. 1018x360 er tvisvar á forsíðu en einu sinni á undirsíðum
   const hlid = () => `<div class="hlid">${nyjast()}${augl("turn")}<div class="fylgir">${augl("kassi")}</div></div>`;
 
