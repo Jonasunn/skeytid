@@ -1,7 +1,11 @@
+/* eigið letur (TeX Gyre Pagella, sjá letur/LEYFI.txt) svo fyrirsagnir séu eins í öllum tækjum */
+@font-face{font-family:"Skeytid Serif";src:url(letur/skeytid-serif-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Skeytid Serif";src:url(letur/skeytid-serif-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Skeytid Serif";src:url(letur/skeytid-serif-400i.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
 :root{
   --blek:#17211e; --dauft:#5d6a65; --lina:#d5dcd8; --flotur:#fff; --grunnur:#f1f4f2;
   --fura:#12463f; --glod:#e8a33d; --litur:#12463f;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --serif:"Skeytid Serif","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box}
@@ -46,7 +50,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 /* grind: adaldalkur 1018, hlidardalkur 310 */
 .grind{display:grid;grid-template-columns:minmax(0,1018px) 310px;gap:32px;padding:28px 0 56px}
 .grind>.augl,.titill-sidu{grid-column:1/-1}
-.adal{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-content:start;min-width:0}
+.adal{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-content:start;min-width:0}
 .hlid{display:flex;flex-direction:column;gap:28px}
 .hlid .augl{align-self:center}
 .fylgir{position:sticky;top:64px;display:grid}
@@ -80,7 +84,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .tvaer{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .tvaer h3{font-size:26px}
 .thrjar{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 24px}
-.deild{border-top:3px solid var(--litur);padding-top:14px;display:grid;gap:18px}
+.deild{border-top:3px solid var(--litur);padding-top:18px;display:grid;gap:20px}
 .deild>header{display:flex;justify-content:space-between;align-items:baseline}
 .deild>header h2{font-size:27px;color:var(--litur)}
 .deild>header a{font-size:14px;font-weight:600;color:var(--litur)}
@@ -93,7 +97,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .linur h3{font-size:18px}
 
 /* mest lesið: röðin er stór tala við fyrirsögnina */
-.mestlesid{border-top:3px solid var(--glod);padding-top:14px}
+.mestlesid{border-top:3px solid var(--glod);padding-top:18px}
 .mestlesid h2{font-size:27px;margin-bottom:18px}
 .mestlesid ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;counter-reset:saeti}
 .mestlesid li{counter-increment:saeti;min-width:0}
@@ -122,6 +126,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.14;text-wrap:balance}
 .meginmal>*+*{margin-top:1.1em}
 .meginmal h2{font-size:27px;margin-top:1.5em}
 .meginmal>ul,.meginmal>ol{margin-bottom:0;padding-left:1.4em}
+.meginmal li::marker{color:var(--fura);font-weight:700}
 .meginmal>ul>li+li,.meginmal>ol>li+li{margin-top:.45em}
 .meginmal a{color:var(--fura);text-decoration:underline;text-underline-offset:3px}
 .meginmal blockquote{margin-inline:0;padding:4px 0 4px 22px;border-left:4px solid var(--glod);font:italic 23px/1.4 var(--serif)}
@@ -295,4 +300,8 @@ footer .fb svg{width:20px;height:20px;fill:currentColor}
   .v-dagar td small{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .frett .mynd img{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+  .frett a:hover .mynd img{transform:scale(1.03)}
+}
 @media(max-width:400px){.vk-stadur img{width:38px;height:38px}.vk-midi{padding:0 3px}.vk-midi b{font-size:12px}.vk-vindur{margin-left:3px}}

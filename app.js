@@ -174,7 +174,7 @@
   }
 
   // Létt snið í meginmáli: ## millifyrirsögn, > tilvitnun, **feitletrað**, [texti](slóð), ![texti](mynd)
-  // listar: línur sem byrja á "- " eða "1. " verða að lista (uppskriftir)
+  // línur sem byrja á "- " eða "1. " verða að lista. Ein "1. " lína er bara listi í uppskriftum (listar), annars gæti hún verið dagsetning
   function meginmal(t, listar) {
     const lina = s => e(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, a, b) => `<a href="${slod(b)}">${a}</a>`).replace(/\n/g, "<br>");
     const v = String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean).map(s => {
@@ -183,7 +183,7 @@
       if (/^::: atkvæði \d+\n[\s\S]*\n:::$/.test(s)) return atkvaedi(s);
       if (s.startsWith("## ")) return `<h2>${lina(s.slice(3))}</h2>`;
       if (s.startsWith("> ")) return `<blockquote>${lina(s.slice(2).replace(/\n> ?/g, "\n"))}</blockquote>`;
-      for (const [n, r] of listar ? [["ul", /^- /], ["ol", /^\d+\. /]] : []) if (s.split("\n").every(l => r.test(l))) return `<${n}>${s.split("\n").map(l => `<li>${lina(l.replace(r, ""))}</li>`).join("")}</${n}>`;
+      for (const [n, r] of [["ul", /^- /], ["ol", listar || s.includes("\n") ? /^\d+\. /  : /^$/]]) if (s.split("\n").every(l => r.test(l))) return `<${n}>${s.split("\n").map(l => `<li>${lina(l.replace(r, ""))}</li>`).join("")}</${n}>`;
       return `<p>${lina(s)}</p>`;
     });
     return v.join("");
