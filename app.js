@@ -105,6 +105,7 @@
     const virkar = G.auglysingar.filter(a => a.plass === teg && a.virk);
     const n = teljari[teg] = teljari[teg] === undefined ? Math.floor(Math.random() * 1000) : teljari[teg] + 1;
     const a = virkar[n % (virkar.length || 1)];
+    if (!a) return ""; // engin virk auglýsing: plássið hverfur
     return `<aside class="augl" aria-label="${AUGL}"${a && SIMI[a.id] ? ` data-simi="${e(a.id)}"` : ""}>${auglEfni(a, teg)}</aside>`;
   }
   // Eigi auglýsingin símaútgáfu kemur 1080x1080 í stað 1018x360 á mjóum skjá, annars minnkar sú breiða.
