@@ -189,12 +189,19 @@
     return v.join("");
   }
 
+  const FB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12z"/></svg>';
+  function deila(f) {
+    if (window.FORSKODUN || !G.vefur.slod) return "";
+    const u = `${G.vefur.slod.replace(/\/+$/, "")}/${EN && !f.othydd ? "en" : "frett"}/${f.id}.html`;
+    return `<p class="deila"><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}" target="_blank" rel="noopener">${FB}${T("Deila á Facebook", "Share on Facebook")}</a><button type="button" data-afrita="${e(u)}" aria-live="polite">${T("Afrita hlekk", "Copy link")}</button></p>`;
+  }
+
   function grein(f) {
     // myndir sem eru hvorki efst né inni í textanum koma saman neðst
     const adrar = myndir(f).filter(m => m.skra !== f.mynd && !erMyndband(m) && !String(f.meginmal).includes(`](${m.skra})`));
     const tengt = frettir.filter(x => x.id !== f.id && x.flokkur === f.flokkur).slice(0, 3), fl = flokkur(f.flokkur);
     return `<article class="grein"${f.othydd ? ' lang="is"' : ""} style="--litur:${e(fl.litur)}">${f.othydd ? `<p class="othydd" lang="en">This story has not been translated yet and is shown in Icelandic.</p>` : ""}<header class="haus-greinar"><a class="fl" href="${ROT}${e(fl.id)}.html">${e(fl.nafn)}</a><h1>${e(f.titill)}</h1><p class="inng">${e(f.inngangur)}</p><p class="hofundur">${f.hofundur ? `<b>${e(f.hofundur)}</b> ` : ""}${langt(f.dags)}</p></header>` +
-      `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal, f.flokkur === "matur")}</div>${adrar.length ? `<div class="myndasafn">${adrar.map(m => `<figure><img src="${e(slod(m.skra))}" alt="${e(m.texti)}" loading="lazy">${m.texti ? `<figcaption>${e(m.texti)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}</article>${augl("bordi")}` +
+      `<figure>${mynd(f)}${f.myndatexti ? `<figcaption>${e(f.myndatexti)}</figcaption>` : ""}</figure><div class="meginmal">${meginmal(f.meginmal, f.flokkur === "matur")}</div>${deila(f)}${adrar.length ? `<div class="myndasafn">${adrar.map(m => `<figure><img src="${e(slod(m.skra))}" alt="${e(m.texti)}" loading="lazy">${m.texti ? `<figcaption>${e(m.texti)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}</article>${augl("bordi")}` +
       (tengt.length ? `<section class="deild" style="--litur:${e(fl.litur)}"><header><h2>${T("Meira úr flokknum", "More in")} ${e(fl.nafn)}</h2></header><div class="thrjar">${tengt.map(x => spjald(x)).join("")}</div></section>` : "");
   }
 
@@ -234,9 +241,14 @@
   <header class="haus"><div class="rammi haus-efst"><a class="nafn" href="${ROT}index.html">${e(G.vefur.nafn)}</a><div class="haus-hlid"><button class="mal" type="button" data-mal="${window.MAL}" lang="${T("en", "is")}" aria-label="${T("IS / EN: Switch to English", "IS / EN: Skipta yfir á íslensku")}"><i></i><span>IS</span><span>EN</span></button><p class="dagur">${DAG[d.getDay()]} ${d.getDate()}${T(".", "")} ${MAN[d.getMonth()]} ${d.getFullYear()}<br><span>${e(G.vefur.slagord)}</span></p></div></div></header>
   <div class="val"><div class="rammi"><nav aria-label="${T("Flokkar", "Categories")}">${tenglar}</nav><form class="leit" action="${ROT}index.html"><input type="search" name="leit" value="${e(leit)}" placeholder="${T("Leita í fréttum", "Search stories")}" aria-label="${T("Leita í fréttum", "Search stories")}"></form></div></div>
   <div class="rammi grind">${efst}<main class="adal" id="efni">${efni}</main>${hlid()}</div>
-  <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav><a class="pv" href="${ROT}personuvernd.html">${T("Persónuvernd", "Privacy")}</a><a class="fb" href="https://www.facebook.com/profile.php?id=61598477091624" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.8v8.4A12 12 0 0 0 24 12z"/></svg>${T("Skeytið á Facebook", "Skeytið on Facebook")}</a></div></footer>`;
+  <footer><div class="rammi"><span class="nafn">${e(G.vefur.nafn)}</span><nav aria-label="${T("Flokkar í síðufæti", "Categories in footer")}">${tenglar}</nav><a class="pv" href="${ROT}personuvernd.html">${T("Persónuvernd", "Privacy")}</a><a class="fb" href="https://www.facebook.com/profile.php?id=61598477091624" target="_blank" rel="noopener">${FB}${T("Skeytið á Facebook", "Skeytið on Facebook")}</a></div></footer>`;
 
   rofi(EN);
+  document.querySelector("[data-afrita]")?.addEventListener("click", async ({ currentTarget: h }) => {
+    const tokst = await navigator.clipboard?.writeText(h.dataset.afrita).then(() => true, () => false);
+    h.textContent = tokst ? T("Hlekkur afritaður", "Link copied") : T("Tókst ekki að afrita", "Could not copy");
+    setTimeout(() => { h.textContent = T("Afrita hlekk", "Copy link"); }, 2500);
+  });
   if (document.getElementById("mestlesid")) mestLesid();
 
   // HTML-auglýsingar eru í fastri stærð og minnka með plássinu á litlum skjám
